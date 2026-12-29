@@ -1,24 +1,25 @@
 import { z } from "zod";
+import { REQUEST_LIMITS } from "@/constants/request-limits";
 
 export const createRequestSchema = z
   .object({
     title: z
       .string()
       .trim()
-      .min(1, "Title is required")
-      .max(120, "Title cannot exceed 120 characters"),
-
+      .min(1, "Title is required.")
+      .max(
+        REQUEST_LIMITS.TITLE_MAX_LENGTH,
+        `Title cannot exceed ${REQUEST_LIMITS.TITLE_MAX_LENGTH} characters.`
+      ),
     description: z
       .string()
       .trim()
-      .min(1, "Description is required")
+      .min(1, "Description is required.")
       .max(
-        2000,
-        "Description cannot exceed 2000 characters"
+        REQUEST_LIMITS.DESCRIPTION_MAX_LENGTH,
+        `Description cannot exceed ${REQUEST_LIMITS.DESCRIPTION_MAX_LENGTH} characters.`
       ),
   })
   .strict();
 
-export type CreateRequestInput = z.infer<
-  typeof createRequestSchema
->;
+export type CreateRequestInput = z.infer<typeof createRequestSchema>;

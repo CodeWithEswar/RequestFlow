@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { WorkflowPreview } from "@/components/workflow/workflow-preview";
+import { RequestFormPreview } from "@/features/requests/components/request-form-preview";
 import { REQUEST_STATUSES } from "@/constants/request-status";
 import type { Request } from "@/types/request";
 
@@ -135,6 +136,14 @@ export default function Home() {
             description="Visualize request progress and activity."
           />
           <WorkflowPreview />
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader
+            title="Request creation"
+            description="Form validation and feedback demonstration."
+          />
+          <RequestFormPreview />
         </section>
 
         <footer className="border-t py-6 text-xs text-muted-foreground">

@@ -1,0 +1,4 @@
+export const REQUEST_LIMITS = {
+  TITLE_MAX_LENGTH: 120,
+  DESCRIPTION_MAX_LENGTH: 2000,
+} as const;

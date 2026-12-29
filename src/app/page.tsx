@@ -15,6 +15,7 @@ import { RequestCard } from "@/components/shared/request-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { WorkflowPreview } from "@/components/workflow/workflow-preview";
 import { REQUEST_STATUSES } from "@/constants/request-status";
 import type { Request } from "@/types/request";
 
@@ -126,6 +127,14 @@ export default function Home() {
         <section className="space-y-4">
           <SectionHeader title="Loading states" />
           <LoadingState count={3} />
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader
+            title="Request lifecycle"
+            description="Visualize request progress and activity."
+          />
+          <WorkflowPreview />
         </section>
 
         <footer className="border-t py-6 text-xs text-muted-foreground">

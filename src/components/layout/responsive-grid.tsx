@@ -1,17 +1,12 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { LAYOUT_CONFIG } from "@/config/layout.config";
 
 interface ResponsiveGridProps {
   children: ReactNode;
-  variant?: "stats" | "cards" | "split";
+  variant?: keyof typeof LAYOUT_CONFIG.grid;
   className?: string;
 }
-
-const gridVariants = {
-  stats: "grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4",
-  cards: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
-  split: "grid-cols-1 lg:grid-cols-2",
-};
 
 export function ResponsiveGrid({
   children,
@@ -21,8 +16,9 @@ export function ResponsiveGrid({
   return (
     <div
       className={cn(
-        "grid min-w-0 gap-3 sm:gap-4",
-        gridVariants[variant],
+        "grid min-w-0",
+        LAYOUT_CONFIG.spacing.grid,
+        LAYOUT_CONFIG.grid[variant],
         className
       )}
     >

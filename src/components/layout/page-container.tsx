@@ -1,15 +1,9 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { LAYOUT_CONFIG } from "@/config/layout.config";
 
 type PageContainerProps = ComponentProps<"div"> & {
-  size?: "compact" | "default" | "wide" | "full";
-};
-
-const containerSizes = {
-  compact: "max-w-3xl",
-  default: "max-w-7xl",
-  wide: "max-w-[1600px]",
-  full: "max-w-none",
+  size?: keyof typeof LAYOUT_CONFIG.page;
 };
 
 export function PageContainer({
@@ -22,8 +16,9 @@ export function PageContainer({
     <div
       {...props}
       className={cn(
-        "mx-auto w-full min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8",
-        containerSizes[size],
+        "mx-auto w-full min-w-0",
+        LAYOUT_CONFIG.spacing.page,
+        LAYOUT_CONFIG.page[size],
         className
       )}
     >

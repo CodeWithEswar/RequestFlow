@@ -87,6 +87,7 @@ export function CreateRequestForm({
       >
         <Input
           id={titleId}
+          className="min-h-11 text-base sm:text-sm"
           placeholder="e.g. Development equipment"
           maxLength={REQUEST_LIMITS.TITLE_MAX_LENGTH}
           aria-required="true"
@@ -117,7 +118,7 @@ export function CreateRequestForm({
           placeholder="Provide your request details..."
           maxLength={REQUEST_LIMITS.DESCRIPTION_MAX_LENGTH}
           rows={5}
-          className="min-h-32 resize-y"
+          className="min-h-32 resize-y text-base sm:text-sm"
           aria-required="true"
           aria-invalid={!!errors.description}
           aria-describedby={
@@ -151,6 +152,7 @@ export function CreateRequestForm({
           <Button
             type="button"
             variant="outline"
+            className="min-h-11 w-full sm:w-auto"
             disabled={isSubmitting}
             onClick={onCancel}
           >
@@ -158,7 +160,11 @@ export function CreateRequestForm({
           </Button>
         )}
 
-        <SubmitButton isPending={isSubmitting} pendingLabel="Creating draft...">
+        <SubmitButton
+          className="min-h-11 w-full sm:w-auto"
+          isPending={isSubmitting}
+          pendingLabel="Creating draft..."
+        >
           Create draft
         </SubmitButton>
       </div>

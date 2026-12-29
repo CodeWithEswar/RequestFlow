@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { appConfig } from "@/config/app.config";
 import { AppProvider } from "@/providers/app-provider";
+import { SkipLink } from "@/components/layout/skip-link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AppProvider>{children}</AppProvider>
+        <AppProvider>
+          <SkipLink />
+          {children}
+        </AppProvider>
       </body>
     </html>
   );

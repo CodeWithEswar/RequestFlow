@@ -6,8 +6,10 @@ import {
   CancelCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageSection } from "@/components/layout/page-section";
+import { ResponsiveGrid } from "@/components/layout/responsive-grid";
 import { PageHeader } from "@/components/shared/page-header";
-import { SectionHeader } from "@/components/shared/section-header";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -46,17 +48,20 @@ const sampleRequests: Request[] = [
 
 export default function Home() {
   return (
-    <main className="min-h-dvh bg-background font-sans">
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-dvh min-w-0 bg-background font-sans"
+    >
+      <PageContainer className="space-y-8 lg:space-y-10">
         <PageHeader
           title="RequestFlow"
           description="Component system showcase"
           actions={<ThemeSwitcher />}
         />
 
-        <section className="space-y-4">
-          <SectionHeader title="Overview" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <PageSection title="Overview">
+          <ResponsiveGrid variant="stats">
             <StatCard
               title="Total requests"
               value={24}
@@ -81,75 +86,78 @@ export default function Home() {
               description="Declined requests"
               icon={<HugeiconsIcon icon={CancelCircleIcon} size={18} />}
             />
-          </div>
-        </section>
+          </ResponsiveGrid>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader title="Workflow statuses" />
+        <PageSection title="Workflow statuses">
           <div className="flex flex-wrap gap-3 rounded-xl border bg-card p-5">
             {Object.values(REQUEST_STATUSES).map((status) => (
               <StatusBadge key={status} status={status} />
             ))}
           </div>
-        </section>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader
-            title="Request cards"
-            description="Reusable request representations"
-          />
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <PageSection
+          title="Request cards"
+          description="Reusable request representations"
+        >
+          <ResponsiveGrid variant="cards">
             {sampleRequests.map((request) => (
               <RequestCard
                 key={request.id}
                 request={request}
                 actions={
-                  <Button variant="outline" size="sm" disabled>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-10 sm:min-h-8"
+                    disabled
+                  >
                     View details
                   </Button>
                 }
               />
             ))}
-          </div>
-        </section>
+          </ResponsiveGrid>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader title="Empty and error states" />
-          <div className="grid gap-4 md:grid-cols-2">
+        <PageSection title="Empty and error states">
+          <ResponsiveGrid variant="split">
             <EmptyState
               title="No requests yet"
               description="Create a request to begin your approval workflow."
-              action={<Button disabled>Create request</Button>}
+              action={
+                <Button className="min-h-11 sm:min-h-9" disabled>
+                  Create request
+                </Button>
+              }
             />
             <ErrorState />
-          </div>
-        </section>
+          </ResponsiveGrid>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader title="Loading states" />
+        <PageSection title="Loading states">
           <LoadingState count={3} />
-        </section>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader
-            title="Request lifecycle"
-            description="Visualize request progress and activity."
-          />
+        <PageSection
+          title="Request lifecycle"
+          description="Visualize request progress and activity."
+        >
           <WorkflowPreview />
-        </section>
+        </PageSection>
 
-        <section className="space-y-4">
-          <SectionHeader
-            title="Request creation"
-            description="Form validation and feedback demonstration."
-          />
+        <PageSection
+          title="Request creation"
+          description="Form validation and feedback demonstration."
+        >
           <RequestFormPreview />
-        </section>
+        </PageSection>
 
         <footer className="border-t py-6 text-xs text-muted-foreground">
           RequestFlow · Component System v0.2
         </footer>
-      </div>
+      </PageContainer>
     </main>
   );
 }

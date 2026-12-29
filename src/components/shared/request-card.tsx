@@ -20,10 +20,10 @@ export function RequestCard({ request, actions }: RequestCardProps) {
         </div>
 
         <div className="space-y-2">
-          <h3 className="break-words text-base font-semibold">
+          <h3 className="min-w-0 [overflow-wrap:anywhere] text-base font-semibold">
             {request.title}
           </h3>
-          <p className="line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">
+          <p className="line-clamp-3 [overflow-wrap:anywhere] text-sm leading-relaxed text-muted-foreground">
             {request.description}
           </p>
         </div>
@@ -34,7 +34,7 @@ export function RequestCard({ request, actions }: RequestCardProps) {
       </CardContent>
 
       {actions && (
-        <CardFooter className="flex flex-wrap items-center justify-end gap-2 border-t p-4">
+        <CardFooter className="flex flex-col items-stretch gap-2 border-t p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           {actions}
         </CardFooter>
       )}

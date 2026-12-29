@@ -74,7 +74,7 @@ export function WorkflowStepper({ status, history }: WorkflowStepperProps) {
           aria-current={step.state === "current" ? "step" : undefined}
           className="relative flex min-w-0 gap-3 sm:flex-col"
         >
-          <div className="relative flex items-center">
+          <div className="relative flex shrink-0 items-center sm:w-full">
             <div
               className={cn(
                 "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-medium",
@@ -97,7 +97,7 @@ export function WorkflowStepper({ status, history }: WorkflowStepperProps) {
             {index < steps.length - 1 && (
               <div
                 aria-hidden="true"
-                className="absolute left-[18px] top-9 hidden h-8 w-px bg-border sm:left-9 sm:top-1/2 sm:block sm:h-px sm:w-[calc(100%-1.25rem)]"
+                className="absolute left-9 top-1/2 hidden h-px w-[calc(100%-1.25rem)] bg-border sm:block"
               />
             )}
           </div>

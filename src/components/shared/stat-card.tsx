@@ -16,9 +16,11 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card className="min-w-0 gap-0 py-0 shadow-sm">
-      <CardContent className="space-y-4 p-5">
+      <CardContent className="space-y-3 p-3 sm:space-y-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="min-w-0 break-words text-xs font-medium text-muted-foreground sm:text-sm">
+            {title}
+          </p>
           {icon && (
             <div
               aria-hidden="true"
@@ -30,7 +32,7 @@ export function StatCard({
         </div>
 
         <div className="space-y-1">
-          <p className="break-words text-3xl font-semibold tracking-tight tabular-nums">
+          <p className="min-w-0 break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             {value}
           </p>
           {description && (

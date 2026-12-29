@@ -7,6 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CreateRequestForm } from "@/features/requests/components/create-request-form";
@@ -31,27 +32,26 @@ export function CreateRequestDialog({ onCreate }: CreateRequestDialogProps) {
   }
 
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>
+    <Dialog
+      open={open}
+      disablePointerDismissal={pending}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (pending) {
+          eventDetails.cancel();
+          return;
+        }
+        setOpen(nextOpen);
+      }}
+    >
+      <DialogTrigger render={<Button type="button" className="min-h-11 sm:min-h-9" />}>
         <span aria-hidden="true">+</span>
         New request
-      </Button>
+      </DialogTrigger>
 
-      <Dialog
-        open={open}
-        disablePointerDismissal={pending}
-        onOpenChange={(nextOpen, eventDetails) => {
-          if (pending) {
-            eventDetails.cancel();
-            return;
-          }
-          setOpen(nextOpen);
-        }}
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6"
+        showCloseButton={!pending}
       >
-        <DialogContent
-          className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
-          showCloseButton={!pending}
-        >
           <DialogHeader>
             <DialogTitle>Create request</DialogTitle>
             <DialogDescription>
@@ -59,14 +59,13 @@ export function CreateRequestDialog({ onCreate }: CreateRequestDialogProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <CreateRequestForm
+        <CreateRequestForm
             onSubmit={handleCreate}
             onCancel={() => {
               if (!pending) setOpen(false);
             }}
           />
-        </DialogContent>
-      </Dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

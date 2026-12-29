@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { designConfig } from "@/config/design.config";
 
 import {
   QueryClient,
@@ -36,7 +37,8 @@ export function AppProvider({
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
+      defaultTheme={designConfig.theme.default}
+      storageKey={designConfig.theme.storageKey}
       enableSystem
       disableTransitionOnChange
     >

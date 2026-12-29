@@ -66,7 +66,8 @@ export function WorkflowTimeline({ events }: WorkflowTimelineProps) {
             </div>
 
             <p className="break-all text-sm text-muted-foreground">
-              {event.fromStatus ? "Updated" : "Created"} by {event.actorId}
+              {event.fromStatus ? "Updated" : "Created"} by{" "}
+              {event.actorName ?? event.actorId}
             </p>
 
             <time

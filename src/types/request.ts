@@ -1,6 +1,4 @@
-import type {
-  RequestStatus,
-} from "@/constants/request-status";
+import type { RequestStatus } from "@/constants/request-status";
 
 export interface Request {
   id: string;
@@ -8,4 +6,9 @@ export interface Request {
   description: string;
   status: RequestStatus;
   createdBy: string;
+}
+
+export interface SerializedRequest extends Request {
+  createdAt: string;
+  updatedAt: string;
 }

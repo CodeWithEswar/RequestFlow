@@ -14,7 +14,15 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset"
+    "db:reset": "prisma migrate reset",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo:setup": "node scripts/run-demo.mjs setup",
+    "demo:dev": "node scripts/run-demo.mjs dev",
+    "demo:start": "node scripts/run-demo.mjs start",
+    "auth:assign-role": "tsx scripts/assign-role.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -22,6 +30,8 @@
     "@hugeicons/core-free-icons": "^4.5.2",
     "@hugeicons/react": "^1.1.11",
     "@prisma/client": "^6.19.3",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.109.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -48,6 +58,11 @@
     "eslint-config-next": "16.5.3",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.18",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

@@ -6,3 +6,6 @@ export { RequestCard } from "./request-card";
 export { EmptyState } from "./empty-state";
 export { ErrorState } from "./error-state";
 export { LoadingState } from "./loading-state";
+export { AccessDenied } from "./access-denied";
+export { RoleBadge } from "./role-badge";
+export { CapabilityList } from "./capability-list";

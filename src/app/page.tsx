@@ -1,69 +1,137 @@
-import Image from "next/image";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  File01Icon,
+  Clock01Icon,
+  CheckmarkCircle02Icon,
+  CancelCircleIcon,
+} from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shared/page-header";
+import { SectionHeader } from "@/components/shared/section-header";
+import { ThemeSwitcher } from "@/components/shared/theme-switcher";
+import { StatCard } from "@/components/shared/stat-card";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { RequestCard } from "@/components/shared/request-card";
+import { EmptyState } from "@/components/shared/empty-state";
+import { LoadingState } from "@/components/shared/loading-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { REQUEST_STATUSES } from "@/constants/request-status";
+import type { Request } from "@/types/request";
+
+const sampleRequests: Request[] = [
+  {
+    id: "REQ-001",
+    title: "Development equipment",
+    description: "Requesting a new laptop for the engineering team.",
+    status: REQUEST_STATUSES.SUBMITTED,
+    createdBy: "user-001",
+  },
+  {
+    id: "REQ-002",
+    title: "Software access",
+    description: "Requesting access to the project management platform.",
+    status: REQUEST_STATUSES.APPROVED,
+    createdBy: "user-002",
+  },
+  {
+    id: "REQ-003",
+    title: "Travel reimbursement",
+    description: "Reimbursement for business travel expenses.",
+    status: REQUEST_STATUSES.DRAFT,
+    createdBy: "user-001",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-dvh bg-background font-sans">
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+        <PageHeader
+          title="RequestFlow"
+          description="Component system showcase"
+          actions={<ThemeSwitcher />}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        <section className="space-y-4">
+          <SectionHeader title="Overview" />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              title="Total requests"
+              value={24}
+              description="All requests"
+              icon={<HugeiconsIcon icon={File01Icon} size={18} />}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <StatCard
+              title="Pending review"
+              value={8}
+              description="Awaiting decision"
+              icon={<HugeiconsIcon icon={Clock01Icon} size={18} />}
+            />
+            <StatCard
+              title="Approved"
+              value={12}
+              description="Accepted requests"
+              icon={<HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} />}
+            />
+            <StatCard
+              title="Rejected"
+              value={4}
+              description="Declined requests"
+              icon={<HugeiconsIcon icon={CancelCircleIcon} size={18} />}
+            />
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader title="Workflow statuses" />
+          <div className="flex flex-wrap gap-3 rounded-xl border bg-card p-5">
+            {Object.values(REQUEST_STATUSES).map((status) => (
+              <StatusBadge key={status} status={status} />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader
+            title="Request cards"
+            description="Reusable request representations"
+          />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {sampleRequests.map((request) => (
+              <RequestCard
+                key={request.id}
+                request={request}
+                actions={
+                  <Button variant="outline" size="sm" disabled>
+                    View details
+                  </Button>
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader title="Empty and error states" />
+          <div className="grid gap-4 md:grid-cols-2">
+            <EmptyState
+              title="No requests yet"
+              description="Create a request to begin your approval workflow."
+              action={<Button disabled>Create request</Button>}
+            />
+            <ErrorState />
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <SectionHeader title="Loading states" />
+          <LoadingState count={3} />
+        </section>
+
+        <footer className="border-t py-6 text-xs text-muted-foreground">
+          RequestFlow · Component System v0.2
+        </footer>
+      </div>
+    </main>
   );
 }

@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { AlertCircleIcon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { PageContainer } from "@/components/layout";
+import { BrandLockup } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -13,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
@@ -76,13 +79,15 @@ async function AuthErrorContent({ searchParams }: AuthErrorPageProps) {
   return (
     <Card className="w-full max-w-md shadow-sm">
       <CardHeader className="items-center space-y-3 text-center">
-        <div className="flex size-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-          <HugeiconsIcon
-            icon={AlertCircleIcon}
-            size={24}
-            aria-hidden="true"
-          />
-        </div>
+        <Image
+          src={ILLUSTRATION_ASSETS.connectionError}
+          alt=""
+          aria-hidden="true"
+          width={120}
+          height={88}
+          unoptimized
+          className="h-20 w-auto select-none"
+        />
         <div className="space-y-1.5">
           <CardTitle className="text-xl font-semibold">{info.title}</CardTitle>
           <CardDescription className="leading-relaxed">
@@ -99,6 +104,14 @@ async function AuthErrorContent({ searchParams }: AuthErrorPageProps) {
           <HugeiconsIcon icon={ArrowLeft01Icon} size={16} aria-hidden="true" />
           Return to sign in
         </Link>
+        <Link
+          href="/workspace"
+          className={cn(
+            buttonVariants({ variant: "ghost", className: "min-h-10 w-full" })
+          )}
+        >
+          Choose a different workspace
+        </Link>
       </CardContent>
     </Card>
   );
@@ -111,9 +124,10 @@ export default function AuthErrorPage({ searchParams }: AuthErrorPageProps) {
       tabIndex={-1}
       className="flex min-h-dvh flex-col bg-background"
     >
-      <div className="flex justify-end p-4 sm:p-6">
+      <header className="flex items-center justify-between gap-4 border-b px-4 py-3.5 sm:px-6">
+        <BrandLockup size="sm" />
         <ThemeSwitcher />
-      </div>
+      </header>
 
       <PageContainer
         size="compact"
@@ -122,9 +136,9 @@ export default function AuthErrorPage({ searchParams }: AuthErrorPageProps) {
         <Suspense
           fallback={
             <div className="w-full max-w-md space-y-4 rounded-2xl border bg-card p-6">
-              <Skeleton className="mx-auto size-12 rounded-xl" />
-              <Skeleton className="mx-auto h-6 w-48" />
-              <Skeleton className="h-11 w-full" />
+              <Skeleton className="mx-auto h-20 w-28 rounded-xl motion-reduce:animate-none" />
+              <Skeleton className="mx-auto h-6 w-48 motion-reduce:animate-none" />
+              <Skeleton className="h-11 w-full motion-reduce:animate-none" />
             </div>
           }
         >

@@ -204,6 +204,15 @@ export const QUICK_ACTIONS: readonly QuickActionItem[] = [
     requiredPermission: PERMISSIONS.REQUEST_READ_REVIEWABLE,
   },
   {
+    id: "open-decision-history",
+    label: "View decision history",
+    description: "Browse recorded approvals and rejections",
+    href: "/review/history",
+    icon: "history",
+    roles: [USER_ROLES.REVIEWER],
+    requiredPermission: PERMISSIONS.WORKFLOW_HISTORY_READ,
+  },
+  {
     id: "view-activity",
     label: "View activity",
     description: "Browse recent workflow events",

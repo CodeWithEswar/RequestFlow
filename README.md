@@ -53,6 +53,9 @@ In development mode, the design system showcase is available at [http://localhos
 
 ## Documentation
 
+- [UI/UX Audit](docs/ui-ux-audit.md)
+- [Accessibility Guide](docs/accessibility.md)
+- [Customer Experience & Journeys](docs/customer-experience.md)
 - [Reviewer Workspace](docs/reviewer-workspace.md)
 - [Creator Workspace](docs/creator-workspace.md)
 - [Dashboard Architecture](docs/dashboard.md)

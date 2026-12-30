@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { AppIcon } from "@/components/icons";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
 import { PageContainer } from "@/components/layout";
@@ -13,10 +16,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeSelector } from "./theme-selector";
+import { PreferencesPanel } from "./preferences-panel";
 import { cn } from "@/lib/utils";
 
-export default async function SettingsPage() {
+async function SettingsContent() {
   const context = await resolveWorkspaceContext();
   if (!context) {
     redirect("/workspace");
@@ -29,20 +34,33 @@ export default async function SettingsPage() {
   return (
     <PageContainer size="compact" className="space-y-6">
       <PageHeader
+        icon={<HugeiconsIcon icon={Settings01Icon} size={18} aria-hidden="true" />}
         title="Settings"
-        description="Manage supported appearance preferences and review your active workspace."
+        description="Manage supported preferences and review your active workspace."
       />
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Appearance</CardTitle>
           <CardDescription>
-            Choose how RequestFlow looks on this browser. Stored locally in
-            your browser preferences.
+            Choose how RequestFlow looks on this browser. Saved locally in your
+            browser preferences.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ThemeSelector />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Workspace preferences</CardTitle>
+          <CardDescription>
+            Functional layout preferences stored in this browser.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PreferencesPanel role={user.role} />
         </CardContent>
       </Card>
 
@@ -74,8 +92,8 @@ export default async function SettingsPage() {
               <dd className="mt-1 flex items-center gap-1.5 font-medium">
                 <AppIcon name={workspaceIconName} size={15} />
                 {isCloud
-                  ? "Cloud Workspace (Google)"
-                  : "Local Workspace (Demo)"}
+                  ? "Cloud Workspace (Google · Server SQLite)"
+                  : "Local Workspace (Demo · Isolated SQLite)"}
               </dd>
             </div>
           </dl>
@@ -94,5 +112,21 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
     </PageContainer>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <PageContainer size="compact" className="space-y-6">
+          <Skeleton className="h-12 w-48 motion-reduce:animate-none" />
+          <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
+        </PageContainer>
+      }
+    >
+      <SettingsContent />
+    </Suspense>
   );
 }

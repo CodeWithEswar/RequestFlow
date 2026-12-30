@@ -79,7 +79,7 @@ export function WorkflowStepper({ status, history }: WorkflowStepperProps) {
               className={cn(
                 "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-medium",
                 step.state === "completed" &&
-                  "border-emerald-600 bg-emerald-600 text-white",
+                  "border-[var(--status-approved)] bg-[var(--status-approved-bg)] text-[var(--status-approved)]",
                 step.state === "current" &&
                   "border-primary bg-primary text-primary-foreground",
                 step.state === "upcoming" && "bg-muted text-muted-foreground",

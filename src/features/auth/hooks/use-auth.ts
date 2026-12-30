@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { CACHE_POLICIES } from "@/config/cache.config";
+import { setSessionTransition } from "@/features/auth/session-transition";
 import type { AuthenticatedUser } from "@/server/auth/auth.types";
 import type { ApiResponse } from "@/types/api";
 
@@ -37,10 +38,10 @@ export function useAuthTabSync() {
   useEffect(() => {
     const handleEvent = (type?: string) => {
       if (type === "signed-out") {
+        setSessionTransition("signing-out");
         void queryClient.cancelQueries();
         queryClient.clear();
-        router.replace("/workspace");
-        router.refresh();
+        window.location.replace("/workspace");
       } else if (type === "signed-in") {
         void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
         router.refresh();
@@ -203,7 +204,6 @@ export function useDemoSignIn() {
 
 export function useLogout() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const lockRef = useRef(false);
 
   return useMutation<{ redirectTo?: string }, Error, void>({
@@ -213,6 +213,7 @@ export function useLogout() {
         return {};
       }
       lockRef.current = true;
+      setSessionTransition("signing-out");
 
       try {
         await queryClient.cancelQueries();
@@ -228,19 +229,21 @@ export function useLogout() {
           redirectTo?: string;
         }>;
         return payload.success ? payload.data : {};
-      } finally {
+      } catch (error) {
         lockRef.current = false;
+        setSessionTransition(null);
+        throw error;
       }
     },
     onSuccess: (data) => {
       queryClient.clear();
       broadcastAuthChange("signed-out");
-      toast.success("Signed out", {
-        description: "Your session has been cleared.",
-      });
-      router.replace(data.redirectTo || "/workspace");
+      // Keep the blocking overlay mounted during a full hard navigation so no
+      // stale protected UI remains interactive or flashes after session clearing.
+      window.location.replace(data.redirectTo || "/workspace");
     },
     onError: (error) => {
+      setSessionTransition(null);
       toast.error("Sign-out failed", {
         description: error.message,
       });

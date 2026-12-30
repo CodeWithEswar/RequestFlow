@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { setSessionTransition } from "@/features/auth/session-transition";
 import type { ApiResponse } from "@/types/api";
 import type { WorkspaceType } from "@/types/workspace";
 
@@ -72,7 +73,6 @@ export function useSelectWorkspace() {
 
 export function useSwitchWorkspace() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const lockRef = useRef(false);
 
   return useMutation<
@@ -86,6 +86,7 @@ export function useSwitchWorkspace() {
         throw new Error("Workspace switch already in progress.");
       }
       lockRef.current = true;
+      setSessionTransition("switching-workspace");
 
       try {
         await queryClient.cancelQueries();
@@ -108,8 +109,10 @@ export function useSwitchWorkspace() {
           );
         }
         return payload.data;
-      } finally {
+      } catch (error) {
         lockRef.current = false;
+        setSessionTransition(null);
+        throw error;
       }
     },
     onSuccess: (data) => {
@@ -122,16 +125,10 @@ export function useSwitchWorkspace() {
       } catch {
         // Ignore private browsing storage restrictions
       }
-      toast.success(
-        `Switched to ${data.workspace === "cloud" ? "Cloud" : "Local"} Workspace`,
-        {
-          description: "Your previous session has been cleared.",
-        }
-      );
-      router.replace(data.redirectTo);
-      router.refresh();
+      window.location.replace(data.redirectTo);
     },
     onError: (error) => {
+      setSessionTransition(null);
       if (error.message !== "Workspace switch already in progress.") {
         toast.error("Switch failed", { description: error.message });
       }

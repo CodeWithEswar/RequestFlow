@@ -1,0 +1,6 @@
+{
+  "name": "requestflow-supabase-keepalive",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Cloudflare Cron Worker that pings RequestFlow /api/internal/heartbeat daily."
+}

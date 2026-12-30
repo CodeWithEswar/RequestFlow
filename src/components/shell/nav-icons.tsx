@@ -13,6 +13,7 @@ const CUSTOM_ICON_MAP: Partial<Record<NavIconKey, AppIconName>> = {
   reviewQueue: "reviewQueue",
   approved: "approved",
   rejected: "rejected",
+  history: "workflowHistory",
   activity: "activity",
   create: "createRequest",
 };

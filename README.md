@@ -53,6 +53,7 @@ In development mode, the design system showcase is available at [http://localhos
 
 ## Documentation
 
+- [Reviewer Workspace](docs/reviewer-workspace.md)
 - [Creator Workspace](docs/creator-workspace.md)
 - [Dashboard Architecture](docs/dashboard.md)
 - [Analytics Formulas & Contract](docs/analytics.md)

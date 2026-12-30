@@ -39,6 +39,7 @@ describe("navigation registry", () => {
       "review-queue",
       "approved",
       "rejected",
+      "decision-history",
       "activity",
       "settings",
     ]);

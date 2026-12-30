@@ -38,6 +38,8 @@ All protected API endpoints execute on the **Node.js runtime**, return `Cache-Co
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
+| `GET` | `/api/review/queue` | Reviewer | Enriched authorized review queue (`status`, `search`, `sort`, `page`, `pageSize`) with creator name & waiting duration |
+| `GET` | `/api/review/history` | Reviewer | Authorized decision event history (`scope: all\|mine`, `decision`, `search`, `page`, `pageSize`) |
 | `GET` | `/api/dashboard/summary` | Authenticated | Role-aware counts (`Reviewer` separates global visible counts from `myDecisions`) |
 | `GET` | `/api/dashboard/analytics` | Authenticated | Event-driven workflow analytics (`range`, optional `from`/`to`; see [docs/analytics.md](analytics.md)) |
 | `GET` | `/api/dashboard/activity` | Authenticated | Recent authorized workflow events (`limit` 1..50, default 10) |

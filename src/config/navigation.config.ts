@@ -11,6 +11,7 @@ export type NavIconKey =
   | "reviewQueue"
   | "approved"
   | "rejected"
+  | "history"
   | "activity"
   | "settings"
   | "create";
@@ -150,6 +151,16 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     requiredPermission: PERMISSIONS.REQUEST_READ_REVIEWABLE,
     countKey: "reviewerRejected",
   },
+  {
+    id: "decision-history",
+    label: "Decision history",
+    href: "/review/history",
+    icon: "history",
+    group: "workspace",
+    roles: [USER_ROLES.REVIEWER],
+    requiredPermission: PERMISSIONS.WORKFLOW_HISTORY_READ,
+    exact: true,
+  },
   // Shared workspace items
   {
     id: "activity",
@@ -221,6 +232,7 @@ export const ROUTE_METADATA: readonly RouteMetadata[] = [
   { pattern: "/requests/new", label: "New request", parent: "/requests" },
   { pattern: "/requests/[id]", label: "Request details", parent: "/requests" },
   { pattern: "/review", label: "Review queue", parent: "/dashboard" },
+  { pattern: "/review/history", label: "Decision history", parent: "/review" },
   { pattern: "/review/[id]", label: "Review request", parent: "/review" },
   { pattern: "/activity", label: "Activity", parent: "/dashboard" },
   { pattern: "/settings", label: "Settings", parent: "/dashboard" },
@@ -325,6 +337,9 @@ export function isNavItemActive(
   if (item.href === "/requests" || item.href === "/review") {
     if (pathname === target.pathname) {
       return !statusParam;
+    }
+    if (item.href === "/review" && pathname === "/review/history") {
+      return false;
     }
     return pathname.startsWith(`${target.pathname}/`);
   }

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { requestsApi } from "@/features/requests/api/requests.api";
 import { requestQueryKeys } from "@/features/requests/query-keys";
 import { dashboardQueryKeys } from "@/features/dashboard/query-keys";
+import { reviewQueryKeys } from "@/features/review/query-keys";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { isApiClientError } from "@/lib/api/api-error";
 import type {
@@ -147,6 +148,9 @@ function useWorkflowMutation(
       queryClient.invalidateQueries({
         queryKey: dashboardQueryKeys.scope(workspace, userId),
       }),
+      queryClient.invalidateQueries({
+        queryKey: reviewQueryKeys.scope(workspace, userId),
+      }),
     ]);
   };
 
@@ -188,6 +192,9 @@ export function useUpdateDraftRequest() {
       }),
       queryClient.invalidateQueries({
         queryKey: dashboardQueryKeys.scope(workspace, userId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: reviewQueryKeys.scope(workspace, userId),
       }),
     ]);
   };

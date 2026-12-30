@@ -25,15 +25,27 @@ All database access is isolated on the server inside `src/server/database/`, `sr
 erDiagram
   User ||--o{ Request : "creates (createdBy)"
   User ||--o{ WorkflowEvent : "performs (actorId)"
+  User ||--o{ DemoSession : "owns (userId)"
   Request ||--o{ WorkflowEvent : "records (requestId)"
 
   User {
     string id PK "cuid()"
+    string authUserId UK "nullable, Supabase auth UID"
     string name
     string email UK "unique"
+    string avatarUrl "nullable"
     UserRole role "Creator | Reviewer"
+    AuthSource authSource "supabase | demo"
     datetime createdAt "default now()"
     datetime updatedAt "auto-updated"
+  }
+
+  DemoSession {
+    string id PK "cuid()"
+    string tokenHash UK "SHA-256 hash of opaque cookie"
+    string userId FK "-> User.id (onDelete Cascade)"
+    datetime expiresAt
+    datetime createdAt "default now()"
   }
 
   Request {
@@ -41,15 +53,15 @@ erDiagram
     string title "max 120 via Zod"
     string description "max 2000 via Zod"
     RequestStatus status "default Draft"
-    string createdBy FK "-> User.id"
+    string createdBy FK "-> User.id (onDelete Restrict)"
     datetime createdAt "default now()"
     datetime updatedAt "auto-updated"
   }
 
   WorkflowEvent {
     string id PK "cuid()"
-    string requestId FK "-> Request.id"
-    string actorId FK "-> User.id"
+    string requestId FK "-> Request.id (onDelete Restrict)"
+    string actorId FK "-> User.id (onDelete Restrict)"
     RequestStatus fromStatus "nullable (initial creation)"
     RequestStatus toStatus
     datetime occurredAt "default now()"
@@ -61,6 +73,7 @@ erDiagram
 Enum members intentionally match the TypeScript constants in `src/constants/roles.ts` and `src/constants/request-status.ts` verbatim so no value translation is needed across layers.
 
 - **`UserRole`**: `Creator`, `Reviewer`
+- **`AuthSource`**: `supabase`, `demo`
 - **`RequestStatus`**: `Draft`, `Submitted`, `Approved`, `Rejected`, `Cancelled`
 
 > **SQLite note:** SQLite does not have native `ENUM` column types. Prisma maps schema enums to `TEXT` columns and validates values at the Prisma Client / TypeScript layer. Incoming payloads must still be validated at runtime with Zod before reaching Prisma.
@@ -69,16 +82,31 @@ Enum members intentionally match the TypeScript constants in `src/constants/role
 
 ### `User`
 
-Stores application users and their assigned role. Password hashes, sessions, and authentication fields are intentionally deferred to Phase 04.
+Stores application users, their authentication provenance, and their server-controlled role.
 
 | Field | Type | Constraints / Defaults | Purpose |
 | --- | --- | --- | --- |
 | `id` | `String` | `@id`, `@default(cuid())` | Unique URL-safe primary key |
+| `authUserId` | `String?` | `@unique`, nullable | Verified Supabase Auth user ID (null for local demo users) |
 | `name` | `String` | Required | User display name |
 | `email` | `String` | `@unique` | Unique account identifier |
+| `avatarUrl` | `String?` | Nullable | Optional profile avatar URL (e.g. Google avatar) |
 | `role` | `UserRole` | Required | Authorization role (`Creator` or `Reviewer`) |
+| `authSource` | `AuthSource` | `@default(supabase)` | Identity provider provenance (`supabase` or `demo`) |
 | `createdAt` | `DateTime` | `@default(now())` | Record creation timestamp (UTC) |
 | `updatedAt` | `DateTime` | `@updatedAt` | Automatically updated on modification |
+
+### `DemoSession`
+
+Stores hashed opaque sessions for isolated Local Workspace demonstration mode (`prisma/requestflow-demo.db`). Raw session tokens are never stored in SQLite.
+
+| Field | Type | Constraints / Defaults | Purpose |
+| --- | --- | --- | --- |
+| `id` | `String` | `@id`, `@default(cuid())` | Unique session record ID |
+| `tokenHash` | `String` | `@unique` | SHA-256 hash of the `rf_demo_session` cookie token |
+| `userId` | `String` | FK → `User.id` (`onDelete: Cascade`) | Linked demo user identity |
+| `expiresAt` | `DateTime` | Required | Session expiration timestamp (UTC) |
+| `createdAt` | `DateTime` | `@default(now())` | Session creation timestamp (UTC) |
 
 ### `Request`
 
@@ -209,9 +237,8 @@ npm run test:watch
 
 ## Known Limitations & Boundaries
 
-- **SQLite write concurrency:** SQLite allows a single writer at a time. Short interactive transactions and optimistic `updateMany` guards handle single-node assessment traffic reliably, but high-concurrency multi-instance deployments would require PostgreSQL.
+- **SQLite write concurrency:** SQLite allows a single writer at a time. Short interactive transactions and optimistic `updateMany` guards handle single-node assessment traffic reliably, but high-concurrency multi-instance deployments require PostgreSQL.
 - **No native SQLite enums / varchar bounds:** Runtime validation via Zod (`REQUEST_LIMITS`, `createRequestSchema`) and Prisma Client typing remain essential.
-- **Auth deferred (Phase 04):** Password hashes and sessions are not yet stored on `User`. Demo users are database identities only.
-- **RBAC & workflow rules deferred (Phases 05 & 06):** Repositories and persistence primitives do not enforce permissions or transition validity.
-- **Terminal cancellation policy:** Whether `Rejected → Cancelled` is allowed must be confirmed before Phase 06.
-- **Audit history optionality:** `WorkflowEvent` is an optional enhancement beyond the core assessment scope.
+- **Storage durability:** SQLite requires a persistent writable filesystem and is not durable on ephemeral serverless runtimes. See [deployment.md](deployment.md).
+- **Terminal cancellation policy:** `Rejected` is treated as a terminal state; `Cancel` is permitted from `Draft` and `Submitted` only. See [workflow-engine.md](workflow-engine.md).
+- **Audit history optionality:** `WorkflowEvent` is an optional enhancement beyond the core assessment entities.

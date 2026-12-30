@@ -1,0 +1,26 @@
+# Optional Docker Compose setup for single-instance SQLite deployment.
+# NOTE: Provide production Supabase credentials and APP_ORIGIN via a local .env file.
+# Docker is not installed on the original development machine; test before production use.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "file:/data/requestflow.db"
+      CLOUD_DATABASE_URL: "file:/data/requestflow.db"
+      ENABLE_CLOUD_WORKSPACE: "true"
+      ENABLE_LOCAL_WORKSPACE: "false"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3000}"
+      NEXT_PUBLIC_SUPABASE_URL: "${NEXT_PUBLIC_SUPABASE_URL:-}"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}"
+    volumes:
+      - requestflow_data:/data
+    restart: unless-stopped
+
+volumes:
+  requestflow_data:

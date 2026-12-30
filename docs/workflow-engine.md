@@ -81,9 +81,9 @@ Suppose two Reviewers simultaneously click **Approve** and **Reject** on the sam
 - `src/server/workflow/workflow-engine.ts` — atomic conditional transition executor.
 - `src/server/services/request.service.ts` — lifecycle facade (`createRequestForWorkspace`, `submitRequestForWorkspace`, `approveRequestForWorkspace`, `rejectRequestForWorkspace`, `cancelRequestForWorkspace`, `executeWorkflowActionForWorkspace`, `getRequestByIdForWorkspace`, `getRequestHistoryForWorkspace`).
 
-## Known Limitations & Phase 07 Boundary
+## Known Limitations & Boundaries
 
-- Production REST API route handlers (`/api/requests/*`) are intentionally deferred to **Phase 07**.
+- All REST API route handlers (`/api/requests/*`, `/api/review/*`, `/api/dashboard/*`) execute this workflow engine server-side. See [api.md](api.md).
 - Request deletion is not supported; cancellation is a terminal lifecycle transition.
 - Ordinary SQLite `WorkflowEvent` rows are not cryptographically tamper-proof.
 - Both Cloud and Local workspaces enforce the exact same transition registry and RBAC rules via injected `WorkspaceContext`.

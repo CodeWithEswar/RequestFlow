@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | Medium | `next.config.ts` had no explicit HTTP security headers and exposed `X-Powered-By` | Added `poweredByHeader: false`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `X-DNS-Prefetch-Control: off`, and non-breaking `Content-Security-Policy` (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`) |
 | Low | No automated GitHub Actions CI workflow | Added [.github/workflows/ci.yml](../.github/workflows/ci.yml) (`permissions: contents: read`, `npm ci`, zero secret dependency) |
-| Informational | `npm audit` reports **7** vulnerabilities (1 moderate, 4 high, 2 critical) | **All 7** are in dev/CLI packages (`prisma@6`, `@prisma/config`, `deepmerge-ts`, `effect`, `vitest@3`, `@vitest/mocker`, `tinypool`). **0** production runtime vulnerabilities. Avoided `npm audit fix --force` to prevent breaking major upgrades. |
+| Informational | `npm audit` reports **7** vulnerabilities (1 moderate, 4 high, 2 critical) | All **7** are inside CLI/test tooling (`prisma@6`, `@prisma/config`, `deepmerge-ts`, `effect`, `vitest@3`, `@vitest/mocker`, `tinypool`). `npm audit --omit=dev` surfaces **4** high advisories solely via `@prisma/client`'s `prisma` CLI peer dependency (not imported in request-handling or browser bundles). Avoided `npm audit fix --force` to prevent breaking major upgrades. |
 | Informational | Secret & tracked-file scan | **0** tracked `.env`/`.db` files; **0** hardcoded secrets or service-role keys found via `git grep`. |
 
 ## SQLite & Rate-Limiting Limitations

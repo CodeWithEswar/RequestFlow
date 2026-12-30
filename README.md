@@ -53,6 +53,10 @@ In development mode, the design system showcase is available at [http://localhos
 
 ## Documentation
 
+- [Security Audit](docs/security-audit.md)
+- [Performance Report](docs/performance.md)
+- [Testing Strategy](docs/testing.md)
+- [Concurrency Integrity](docs/concurrency.md)
 - [UI/UX Audit](docs/ui-ux-audit.md)
 - [Accessibility Guide](docs/accessibility.md)
 - [Customer Experience & Journeys](docs/customer-experience.md)

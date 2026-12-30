@@ -79,6 +79,10 @@ npm run demo:start
 
 ---
 
+## Demo Video
+[requestflow-workflow.webm](https://github.com/user-attachments/assets/1bec1b9c-3aec-4fc8-9e8b-a84144c6aa03)
+
+
 <a id="screenshots"></a>
 
 ## Screenshots

@@ -11,31 +11,16 @@ export interface BrandMarkProps {
   title?: string;
 }
 
-const variantClasses: Record<BrandVariant, { bg: string; fg: string }> = {
-  default: {
-    bg: "fill-primary",
-    fg: "stroke-primary-foreground",
-  },
-  light: {
-    bg: "fill-[#18181b]",
-    fg: "stroke-[#fafafa]",
-  },
-  dark: {
-    bg: "fill-[#fafafa]",
-    fg: "stroke-[#18181b]",
-  },
-  outline: {
-    bg: "fill-transparent stroke-current",
-    fg: "stroke-current",
-  },
+const tileFill = {
+  default: "var(--primary, currentColor)",
+  light: "#18181b",
+  dark: "#fafafa",
 };
 
-/**
- * Original RequestFlow brand mark:
- * - Rounded square badge for favicon legibility (16px+)
- * - Structured document silhouette with folded corner (organized request)
- * - Interior line + resolution checkmark (controlled workflow completion)
- */
+const tile = "M9 1H23A8 8 0 0 1 31 9V23A8 8 0 0 1 23 31H9A8 8 0 0 1 1 23V9A8 8 0 0 1 9 1Z";
+const monogram = "M5.5 11L9.5 7H18.7C26.7 7 26.7 19 18.7 19H17.9L23.9 25H18.7L12.7 19L16.7 15H18.7C21.4 15 21.4 11 18.7 11ZM6 23.4V17.6L8.6 15H14.4Z";
+
+/** The diagonal gap separates the two strokes of the RequestFlow R. */
 export function BrandMark({
   size = 32,
   variant = "default",
@@ -43,9 +28,6 @@ export function BrandMark({
   decorative = false,
   title = `${appConfig.name} logo`,
 }: BrandMarkProps) {
-  const styles = variantClasses[variant];
-  const isOutline = variant === "outline";
-
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -59,46 +41,15 @@ export function BrandMark({
       className={cn("shrink-0 select-none", className)}
     >
       {!decorative && <title>{title}</title>}
-      {isOutline ? (
-        <rect
-          x="2.75"
-          y="2.75"
-          width="26.5"
-          height="26.5"
-          rx="7.25"
-          strokeWidth="1.5"
-          className={styles.bg}
-        />
+      {variant === "outline" ? (
+        <>
+          <path d={tile} stroke="currentColor" strokeWidth={1.5} />
+          <path d={monogram} fill="currentColor" />
+        </>
       ) : (
-        <rect x="2" y="2" width="28" height="28" rx="8" className={styles.bg} />
+        // Cut the R out of the tile so theme changes cannot paint over it.
+        <path d={tile + monogram} fillRule="evenodd" fill={tileFill[variant]} />
       )}
-      <path
-        d="M11 7.5h7.2L22.5 11.8V23a1.5 1.5 0 0 1-1.5 1.5H11A1.5 1.5 0 0 1 9.5 23V9A1.5 1.5 0 0 1 11 7.5Z"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={styles.fg}
-      />
-      <path
-        d="M18 7.5v3.4a.9.9 0 0 0 .9.9h3.6"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={styles.fg}
-      />
-      <path
-        d="M12.6 13.4h2.9"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        className={styles.fg}
-      />
-      <path
-        d="M12.6 18.4l2.1 2.1 4.7-4.9"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={styles.fg}
-      />
     </svg>
   );
 }

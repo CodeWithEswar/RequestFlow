@@ -1,0 +1,65 @@
+.rf-landing, .rf-auth {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --surface: color-mix(in srgb, var(--card) 75%, var(--background));
+  --edge: color-mix(in srgb, var(--foreground) 13%, var(--background));
+  --content: min(1120px, 91%);
+  color: var(--foreground);
+  background: var(--background);
+  letter-spacing: -.015em;
+}
+
+.rf-brand { display: flex; min-width: 0; }
+.rf-brand > span { gap: 7px; }
+.rf-brand > span > span > span { font-size: 19px; letter-spacing: -.045em; }
+.rf-btn, .rf-reset, .rf-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+.rf-btn {
+  min-height: 38px;
+  border-radius: 9px;
+  padding: 7px 16px;
+  border: 1px solid transparent;
+  transition: transform .24s var(--ease-out), background-color .22s, box-shadow .22s;
+}
+.rf-btn:disabled { opacity: .65; cursor: wait; }
+.rf-primary {
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  box-shadow: inset 0 1px #ffffff30, 0 2px 5px #0002;
+}
+.rf-secondary {
+  background: var(--card);
+  border-color: var(--edge);
+  box-shadow: 0 1px 3px #0000000a;
+}
+.rf-primary svg { transition: transform .28s var(--ease-out); }
+@media (hover: hover) {
+  .rf-primary:hover { background: color-mix(in srgb, var(--foreground) 88%, var(--card)); }
+  .rf-primary:hover svg { transform: translateX(3px); }
+  .rf-secondary:hover { background: var(--muted); }
+  .rf-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px #0001; }
+}
+.rf-btn:active { transform: scale(.98); }
+
+@keyframes rf-lift { from { opacity: .35; transform: translateY(12px) rotate(-6deg); } }
+@keyframes rf-transfer {
+  0% { opacity: .25; transform: translateX(-5px); }
+  55% { stroke: var(--status-submitted); transform: translateX(3px); }
+}
+@keyframes rf-flight {
+  0% { opacity: .25; transform: translate(-8px, 7px) scale(.78); }
+  62% { transform: translate(2px, -2px); }
+}
+@keyframes rf-stamp {
+  0% { opacity: .24; transform: scale(.7); }
+  60% { transform: scale(1.04); }
+}
+@keyframes rf-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

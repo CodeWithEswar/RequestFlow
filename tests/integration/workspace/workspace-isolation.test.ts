@@ -38,6 +38,8 @@ describe("Dual workspace database isolation, RBAC parity, and API routes", () =>
     process.env.APP_ORIGIN = "http://localhost:3000";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+    process.env.CLOUD_DATABASE_URL =
+      "postgresql://postgres:secret@localhost:5432/postgres";
     delete process.env.ENABLE_CLOUD_WORKSPACE;
     delete process.env.ENABLE_LOCAL_WORKSPACE;
     delete process.env.VERCEL;

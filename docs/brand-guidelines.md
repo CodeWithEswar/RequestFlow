@@ -2,10 +2,10 @@
 
 ## Logo Concept
 
-The **RequestFlow** brand mark represents:
-- **Structured requests** — a rounded document sheet with a folded top-right corner.
-- **Organized information** — a concise horizontal entry line above the decision area.
-- **Controlled resolution** — a crisp ascending checkmark indicating completed review.
+The **RequestFlow** mark is a split-stroke R. A diagonal channel separates
+the lower stroke from the curved upper stroke. The solid shapes keep the
+letter readable at favicon size. Use the light mark on dark surfaces and
+the zinc mark on light surfaces.
 
 Tagline: **Create. Review. Resolve.**
 
@@ -21,6 +21,8 @@ Tagline: **Create. Review. Resolve.**
 | `wordmark-dark.svg` | Standalone mark + wordmark for dark surfaces |
 | `public/favicon.svg` | Adaptive SVG favicon (`prefers-color-scheme`) |
 | `src/app/icon.svg` | Next.js App Router SVG application icon |
+| `src/app/favicon.ico` | Browser fallback at 16, 32, 48 and 64 pixels |
+| `src/app/apple-icon.png` | 180-pixel home screen icon |
 
 ## Color Tokens
 
@@ -55,7 +57,7 @@ Tagline: **Create. Review. Resolve.**
 - `BrandWordmark` — Geist Sans `RequestFlow` title with optional `showTagline` or custom `subtitle`.
 - `BrandLockup` — Horizontal `BrandMark` + `BrandWordmark` composition.
 - `BrandLogo` — Ergonomic wrapper switching cleanly between mark-only and lockup.
-- `BrandLoadingIndicator` — Reduced-motion-safe loading mark used in [loading.tsx](../src/app/loading.tsx).
+- `BrandLoadingIndicator` — Reduced-motion-safe loading mark used in [PageLoading](../src/components/brand/page-loading.tsx).
 
 ## Illustrations & Background Patterns
 

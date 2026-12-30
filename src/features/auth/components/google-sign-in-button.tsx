@@ -36,18 +36,20 @@ interface GoogleSignInButtonProps {
 
 export function GoogleSignInButton({ nextPath }: GoogleSignInButtonProps) {
   const googleSignIn = useGoogleSignIn();
+  const busy = googleSignIn.isPending || googleSignIn.isSuccess;
 
   return (
     <div className="space-y-3">
       <Button
         type="button"
         variant="outline"
-        className="min-h-11 w-full gap-2.5 bg-background text-sm font-medium"
-        disabled={googleSignIn.isPending}
-        aria-busy={googleSignIn.isPending}
+        className="min-h-11 w-full rounded-[11px] whitespace-normal h-auto py-2 gap-2.5 bg-background text-sm font-medium"
+        disabled={busy}
+        aria-busy={busy}
+        aria-live="polite"
         onClick={() => googleSignIn.mutate({ nextPath })}
       >
-        {googleSignIn.isPending ? (
+        {busy ? (
           <span
             aria-hidden="true"
             className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
@@ -55,7 +57,7 @@ export function GoogleSignInButton({ nextPath }: GoogleSignInButtonProps) {
         ) : (
           <GoogleMark />
         )}
-        {googleSignIn.isPending
+        {busy
           ? "Redirecting to Google..."
           : "Continue with Google"}
       </Button>

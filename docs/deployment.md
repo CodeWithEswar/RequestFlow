@@ -1,16 +1,13 @@
 # RequestFlow Deployment Guide
 
-This guide covers deploying RequestFlow safely to production and explains the storage constraints of SQLite.
-
-> **Critical SQLite Constraint:** SQLite stores data in a local filesystem file (`prisma/requestflow.db`). It is **not durable** on ephemeral serverless filesystems (such as standard serverless functions where local disk is wiped on cold start or scale-out). Deploy RequestFlow to a **single persistent host** with a mounted writable volume (Linux VPS, Docker host, Fly.io/Railway with persistent volume), or migrate the Prisma datasource to a managed PostgreSQL instance if you need multi-instance horizontal scaling.
+With Phase 15-R2's dual-provider architecture, **Cloud Workspace** uses **Supabase PostgreSQL** (compatible with serverless and containerized cloud hosting), while **Local Workspace** remains strictly a loopback-only evaluation mode backed by **SQLite** (auto-disabled on hosted platforms and non-loopback `APP_ORIGIN`).
 
 ## Hosting Option Comparison
 
 | Environment | Suitability | Notes |
 | --- | --- | --- |
-| **Linux VPS / VM (systemd + reverse proxy)** | Recommended for SQLite | Persistent disk, simple backups, single writer |
-| **Docker on persistent volume** | Recommended for SQLite | Reproducible runtime, mount `/data` volume |
-| **Ephemeral serverless (e.g. default Vercel Functions)** | Not supported for SQLite | Filesystem is ephemeral; requires PostgreSQL migration |
+| **Cloud hosting (Vercel, Railway, Render, Fly.io, Docker)** | Recommended for Cloud Workspace | Uses Supabase PostgreSQL (`CLOUD_DATABASE_URL` pooled runtime + `CLOUD_DIRECT_URL` migrations) |
+| **Local machine** | Recommended for Local Demo Workspace | Uses isolated SQLite (`prisma/requestflow-demo.db`) with zero external credentials |
 
 ## Production Environment Variables
 
@@ -18,8 +15,8 @@ Configure these variables in your host's secret manager (never commit `.env` or 
 
 | Variable | Required | Production Value |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | `file:/data/requestflow.db` (persistent volume path) |
-| `CLOUD_DATABASE_URL` | Yes | `file:/data/requestflow.db` |
+| `CLOUD_DATABASE_URL` | Yes (Cloud) | Pooled Supabase PostgreSQL runtime URL (port `6543`, `?pgbouncer=true`) |
+| `CLOUD_DIRECT_URL` | Yes (Migrations) | Direct Supabase PostgreSQL URL (port `5432`) |
 | `APP_ORIGIN` | Yes | `https://your-domain.example` (exact public origin) |
 | `ENABLE_CLOUD_WORKSPACE` | Yes | `true` |
 | `ENABLE_LOCAL_WORKSPACE` | Yes | `false` (also auto-disabled on hosted platforms & non-loopback origins) |

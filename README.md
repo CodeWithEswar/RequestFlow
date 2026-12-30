@@ -20,7 +20,8 @@
 
 - **Controlled workflow engine** — Centralized finite state machine (`TRANSITION_REGISTRY`) with atomic conditional updates (`updateMany` inside `$transaction`) preventing invalid transitions and concurrent race conditions (`409`).
 - **Server-enforced RBAC & ownership** — Distinct `Creator` and `Reviewer` capabilities with IDOR-safe scoping (`404` for private drafts).
-- **Dual isolated workspaces** — Switch between **Cloud Workspace** (Supabase Google OAuth PKCE + `prisma/requestflow.db`) and **Local Workspace** (isolated loopback-only demo SQLite `prisma/requestflow-demo.db` with SHA-256 hashed sessions).
+- **Dual isolated workspaces** — Switch between **Cloud Workspace** (Supabase Google OAuth PKCE + **Supabase PostgreSQL** via `src/generated/prisma-cloud`) and **Local Workspace** (isolated loopback-only demo **SQLite** `prisma/requestflow-demo.db` via `src/generated/prisma-local` with SHA-256 hashed sessions).
+- **Live system diagnostics** — Protected `GET /api/system/status` and **Settings → System status** execute real `SELECT 1`, table checks, and Supabase Auth health probes without exposing credentials or hostnames.
 - **Traceable audit history** — Every creation and status transition atomically records a `WorkflowEvent` with actor, transition, and timestamp.
 - **Role-aware analytics & polished UX** — Event-driven Recharts dashboards, `Ctrl/Cmd+K` command search, Light/Dark/System monochrome Zinc theme, 41 custom editable SVGs, and responsive mobile stacked cards.
 - **Verified engineering quality** — 23 Vitest test files / 123 tests (unit + isolated temp SQLite integration), baseline security headers, and secret-free GitHub Actions CI.
@@ -71,7 +72,7 @@ flowchart LR
   API --> Auth["Auth & Workspace Resolver<br/>(Cloud / Local Isolation)"]
   Auth --> RBAC["Centralized RBAC<br/>& Ownership Policies"]
   RBAC --> Engine["Workflow State Machine<br/>(Atomic $transaction)"]
-  Engine --> CloudDB[("Cloud SQLite<br/>requestflow.db")]
+  Engine --> CloudDB[("Cloud PostgreSQL<br/>(Supabase)")]
   Engine --> LocalDB[("Local Demo SQLite<br/>requestflow-demo.db")]
 ```
 
@@ -101,27 +102,33 @@ npm run dev
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Primary SQLite path (`file:./requestflow.db`) |
-| `CLOUD_DATABASE_URL` | Cloud Workspace SQLite path (`file:./requestflow.db`) |
-| `LOCAL_DATABASE_URL` | Isolated Local Workspace SQLite path (`file:./requestflow-demo.db`) |
+| `CLOUD_DATABASE_URL` | Supabase PostgreSQL pooled/runtime URL (required for Cloud Workspace) |
+| `CLOUD_DIRECT_URL` | Supabase PostgreSQL direct URL for Prisma Cloud migrations |
+| `LOCAL_DATABASE_URL` | Isolated Local Workspace SQLite path (`file:../requestflow-demo.db`) |
+| `DATABASE_URL` | Legacy alias for local SQLite tooling (`file:./requestflow-demo.db`) |
 | `ENABLE_CLOUD_WORKSPACE` | Server toggle for Cloud Workspace (`true`/`false`) |
 | `ENABLE_LOCAL_WORKSPACE` | Server toggle for Local Workspace (auto-disabled on hosted/non-loopback) |
 | `APP_ORIGIN` | Trusted application origin for CSRF and OAuth callbacks |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (required for Cloud Workspace) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable or legacy anon key (never use `service_role`) |
 
-> **Important distinction:** Cloud Workspace uses Supabase Auth for verified Google identity and stores application records in server-side SQLite (`prisma/requestflow.db`) — **not** Supabase PostgreSQL or browser-to-cloud sync.
+> **Dual-provider architecture:** Cloud Workspace uses **Supabase Auth + Supabase PostgreSQL** (`prisma/cloud/schema.prisma`, `src/generated/prisma-cloud`) with RLS hardening ([prisma/cloud/supabase-rls.sql](prisma/cloud/supabase-rls.sql)). Local Workspace runs on **isolated SQLite** (`prisma/local/schema.prisma`, `src/generated/prisma-local`) with zero external credentials required. Cloud never silently falls back to SQLite when `CLOUD_DATABASE_URL` is missing or unavailable.
 
 ## Key Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run demo:setup` | Non-destructive generate, migrate, and seed for `prisma/requestflow-demo.db` |
+| `npm run demo:setup` | Generate all Prisma clients, deploy Local SQLite migrations, and seed `prisma/requestflow-demo.db` |
 | `npm run demo:dev` | Start local demo dev server on `http://127.0.0.1:3000` |
 | `npm run demo:start` | Start local demo production server on `http://127.0.0.1:3000` |
-| `npm run db:setup` | Non-destructive setup for `prisma/requestflow.db` |
+| `npm run db:generate` | Generate default, Cloud PostgreSQL, and Local SQLite Prisma clients |
+| `npm run db:cloud:validate` | Validate `prisma/cloud/schema.prisma` (PostgreSQL) |
+| `npm run db:cloud:deploy` | Apply committed PostgreSQL migrations to Supabase |
+| `npm run db:cloud:check` | Run live `SELECT 1` & schema table check against Cloud PostgreSQL |
+| `npm run db:local:validate` | Validate `prisma/local/schema.prisma` (SQLite) |
+| `npm run db:local:deploy` | Apply committed SQLite migrations to Local DB |
 | `npm run db:studio` | Open Prisma Studio |
-| `npm run auth:assign-role -- --email <email> --role <Creator\|Reviewer>` | Assign role to a verified Supabase-linked user |
+| `npm run auth:assign-role -- --email <email> --role <Creator\|Reviewer>` | Assign role to a verified Supabase-linked Cloud user |
 | `npm run test` | Run all Vitest unit and isolated SQLite integration tests |
 | `npm run test:unit` | Run unit tests only |
 | `npm run test:integration` | Run isolated temp-SQLite integration tests only |

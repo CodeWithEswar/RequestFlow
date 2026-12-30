@@ -1,194 +1,90 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowRight01Icon,
-  CheckmarkCircle02Icon,
-  AlertCircleIcon,
-} from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { AppIcon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { designConfig } from "@/config/design.config";
 import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 import { useSelectWorkspace } from "@/features/workspace/hooks/use-workspace";
-import type {
-  WorkspaceAvailability,
-  WorkspaceType,
-} from "@/types/workspace";
+import type { publicStatus } from "@/features/workspace/public-status";
+import type { WorkspaceType } from "@/types/workspace";
 
 interface WorkspaceSelectorProps {
-  availability: WorkspaceAvailability;
+  availability: Record<WorkspaceType, ReturnType<typeof publicStatus>>;
   selectedWorkspace: WorkspaceType | null;
 }
 
-const WORKSPACE_CARDS = [
+const cards = [
   {
-    type: "cloud" as const,
+    type: "cloud",
     title: "Cloud Workspace",
-    description: "Authenticated workspace powered by Google sign-in.",
-    actionLabel: "Continue with Cloud",
-    icon: "cloudWorkspace" as const,
-    illustration: ILLUSTRATION_ASSETS.cloudWorkspace,
-    features: [
-      "Google sign-in via Supabase Auth",
-      "Personal authenticated account",
-      "Persistent server-side SQLite request data",
-      "Secure account sessions & server roles",
-    ],
+    description: "Connect your Google account and manage your requests online.",
+    action: "Continue with Cloud",
+    icon: "cloudWorkspace",
+    features: ["Google authentication", "Persistent cloud data", "Personal workspace"],
   },
   {
-    type: "local" as const,
+    type: "local",
     title: "Local Workspace",
-    description: "Explore RequestFlow safely without a Google account.",
-    actionLabel: "Continue with Local",
-    icon: "localWorkspace" as const,
-    illustration: ILLUSTRATION_ASSETS.localWorkspace,
-    features: [
-      "No Google account required",
-      "Demo Creator and Reviewer identities",
-      "Isolated local SQLite demo database",
-      "Local evaluation support",
-    ],
+    description: "Explore the full workflow with sample requests and demo accounts.",
+    action: "Explore Local",
+    icon: "localWorkspace",
+    features: ["No Google account required", "Creator and Reviewer demos", "Isolated local database"],
   },
 ] as const;
 
-export function WorkspaceSelector({
-  availability,
-  selectedWorkspace,
-}: WorkspaceSelectorProps) {
-  const selectWorkspace = useSelectWorkspace();
-  const shouldReduceMotion = useReducedMotion();
-  const [pendingType, setPendingType] = useState<WorkspaceType | null>(null);
-
-  function handleSelect(type: WorkspaceType) {
-    if (selectWorkspace.isPending || !availability[type].enabled) return;
-    setPendingType(type);
-    selectWorkspace.mutate(type, {
-      onSettled: () => setPendingType(null),
-    });
-  }
+export function WorkspaceSelector({ availability, selectedWorkspace }: WorkspaceSelectorProps) {
+  const select = useSelectWorkspace();
+  const reduce = useReducedMotion();
+  const opening = select.isPending || select.isSuccess;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-6">
-      {WORKSPACE_CARDS.map((card, index) => {
-        const status = availability[card.type];
-        const isPending =
-          selectWorkspace.isPending && pendingType === card.type;
-        const isPreferred = selectedWorkspace === card.type;
-
+    <div className="rf-choices">
+      {cards.map(({ type, title, description, action, icon, features }) => {
+        const status = availability[type];
+        const pending = opening && select.variables === type;
+        const primary = type === "cloud" || !availability.cloud.enabled;
         return (
-          <motion.div
-            key={card.type}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: designConfig.animation.normal,
-              delay: shouldReduceMotion ? 0 : index * 0.06,
-            }}
-            className="flex"
+          <motion.article
+            key={type}
+            className="rf-choice-card"
+            data-workspace={type}
+            whileHover={reduce ? undefined : { y: -2 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <Card className="flex w-full min-w-0 flex-col justify-between shadow-sm transition-colors hover:border-muted-foreground/40">
-              <CardHeader className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-muted text-foreground"
-                  >
-                    <AppIcon name={card.icon} size={20} />
-                  </div>
-                  <div className="flex flex-wrap justify-end gap-1.5">
-                    {isPreferred && status.enabled && (
-                      <Badge variant="secondary">Last used</Badge>
-                    )}
-                    {!status.enabled && (
-                      <Badge variant="outline">Unavailable</Badge>
-                    )}
-                  </div>
-                </div>
-
-                <div className="overflow-hidden rounded-xl border bg-muted/30 px-4 py-3">
-                  <Image
-                    src={card.illustration}
-                    alt=""
-                    aria-hidden="true"
-                    width={180}
-                    height={96}
-                    unoptimized
-                    className="mx-auto h-20 w-auto select-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <CardTitle className="text-xl">{card.title}</CardTitle>
-                  <CardDescription>{card.description}</CardDescription>
-                </div>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <ul className="space-y-2.5">
-                  {card.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2.5 text-sm text-muted-foreground"
-                    >
-                      <HugeiconsIcon
-                        icon={CheckmarkCircle02Icon}
-                        size={16}
-                        className="mt-0.5 shrink-0 text-foreground/70"
-                        aria-hidden="true"
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {!status.enabled && status.reason && (
-                  <div
-                    role="note"
-                    className="flex items-start gap-2 rounded-lg border border-dashed bg-muted/40 p-3 text-xs text-muted-foreground"
-                  >
-                    <HugeiconsIcon
-                      icon={AlertCircleIcon}
-                      size={15}
-                      className="mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{status.reason}</span>
-                  </div>
-                )}
-              </CardContent>
-
-              <CardFooter className="border-t pt-4">
-                <Button
-                  type="button"
-                  variant={card.type === "cloud" ? "default" : "outline"}
-                  className="min-h-11 w-full justify-between"
-                  disabled={!status.enabled || selectWorkspace.isPending}
-                  aria-busy={isPending}
-                  onClick={() => handleSelect(card.type)}
-                >
-                  <span>{isPending ? "Opening..." : card.actionLabel}</span>
-                  <HugeiconsIcon
-                    icon={ArrowRight01Icon}
-                    size={16}
-                    aria-hidden="true"
-                  />
-                </Button>
-              </CardFooter>
-            </Card>
-          </motion.div>
+            <Image src={ILLUSTRATION_ASSETS[icon]} width={180} height={96}
+              alt="" unoptimized loading="eager" />
+            <div className="rf-choice-title">
+              <h2><AppIcon name={icon} size={21} />{title}</h2>
+              <span className="rf-status" data-enabled={status.enabled}>
+                {status.enabled && selectedWorkspace === type ? "Last used" : status.label}
+              </span>
+            </div>
+            <p>{description}</p>
+            <ul>
+              {features.map(feature => (
+                <li key={feature}><HugeiconsIcon icon={Tick02Icon} size={16} aria-hidden />{feature}</li>
+              ))}
+            </ul>
+            {status.enabled ? (
+              <button
+                className={primary ? "rf-btn rf-primary" : "rf-btn rf-secondary"}
+                disabled={opening}
+                aria-busy={pending}
+                aria-live="polite"
+                onClick={() => { if (!opening) select.mutate(type); }}
+              >
+                {pending ? "Opening…" : action}
+                <HugeiconsIcon icon={ArrowRight02Icon} size={17} aria-hidden />
+              </button>
+            ) : (
+              <a className="rf-btn rf-secondary" href={status.guide}>{status.action}</a>
+            )}
+            {select.isError && select.variables === type && (
+              <p role="alert">{select.error.message}</p>
+            )}
+          </motion.article>
         );
       })}
     </div>

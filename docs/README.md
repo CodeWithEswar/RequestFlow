@@ -9,8 +9,10 @@ Welcome to the RequestFlow technical documentation index. Every document below c
 | [../README.md](../README.md) | Project overview, screenshots, Quick Start, and repository summary |
 | [evaluator-guide.md](evaluator-guide.md) | 5–10 minute hands-on walkthrough covering both roles and edge cases |
 | [demo-script.md](demo-script.md) | 3–5 minute timed product demonstration script |
-| [assessment-compliance.md](assessment-compliance.md) | Mandatory vs optional scope matrix and documented design assumptions |
-| [interview-guide.md](interview-guide.md) | Concise architecture and engineering Q&A grounded in this codebase |
+| [assessment-compliance.md](assessment-compliance.md) | Mandatory vs optional scope matrix and traceability table |
+| [final-audit.md](final-audit.md) | Phase 15 complete audit report, live timings, and internal scorecard |
+| [release-readiness.md](release-readiness.md) | Final 14-point release readiness gate and submission checklist |
+| [interview-guide.md](interview-guide.md) | 30s–5m intros, 24 grounded Q&As, and coding walkthrough map |
 | [../CHANGELOG.md](../CHANGELOG.md) | Proposed `v1.0.0` release summary |
 
 ## Architecture & Engineering

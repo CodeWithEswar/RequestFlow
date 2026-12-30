@@ -1,12 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 96" fill="none" role="img" aria-labelledby="ill-cloud">
-  <title id="ill-cloud">Cloud Workspace illustration</title>
-  <path d="M36 62h108" stroke="#71717a" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="3 4"/>
-  <rect x="22" y="24" width="42" height="50" rx="8" stroke="#71717a" stroke-opacity="0.35" stroke-width="1.4" fill="#71717a" fill-opacity="0.06"/>
-  <rect x="30" y="34" width="26" height="4" rx="2" fill="#71717a" fill-opacity="0.4"/>
-  <rect x="30" y="44" width="20" height="4" rx="2" fill="#71717a" fill-opacity="0.22"/>
-  <path d="M64 48h16" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round"/>
-  <path d="M85 60h34a13 13 0 0 0 1.4-25.9A18 18 0 0 0 85 29a14 14 0 0 0 0 31Z" stroke="#71717a" stroke-opacity="0.55" stroke-width="1.6" fill="#71717a" fill-opacity="0.08"/>
-  <path d="M97 46l5 5 10-10.5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="152" cy="48" r="10" stroke="#71717a" stroke-opacity="0.35" stroke-width="1.4" fill="#71717a" fill-opacity="0.06"/>
-  <circle cx="152" cy="48" r="3.5" fill="#16a34a" fill-opacity="0.8"/>
+  <title id="ill-cloud">Cloud workspace with a personal identity badge</title>
+  <defs>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#d6efff"/><stop offset=".46" stop-color="#79baff"/><stop offset="1" stop-color="#2765e3"/>
+    </linearGradient>
+    <linearGradient id="badge" x2=".4" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#c3d5ed"/>
+    </linearGradient>
+    <linearGradient id="user" x2="0" y2="1">
+      <stop stop-color="#5486e2"/><stop offset="1" stop-color="#22439b"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .cloud { animation: rise .3s ease-out both }
+      .badge { animation: slide .28s .17s cubic-bezier(.2,.8,.3,1) both }
+      .gleam { animation: draw .3s .23s ease-out both }
+    }
+    @keyframes rise { from { transform: translateY(8px); opacity: .45 } }
+    @keyframes slide { from { transform: translate(-7px,5px); opacity: .2 } }
+    @keyframes draw { from { stroke-dashoffset: 44 } to { stroke-dashoffset: 0 } }
+  </style>
+  <ellipse cx="87" cy="87" rx="49" ry="4" fill="#546a97" opacity=".16"/>
+  <g class="cloud">
+    <path d="M51 77a22 22 0 0 1 0-44 33 33 0 0 1 64-2 23 23 0 0 1 1 46Z" fill="#22479e"/>
+    <path d="M51 74a22 22 0 0 1 0-44 33 33 0 0 1 64-2 23 23 0 0 1 1 46Z" fill="url(#cloud)" stroke="#a2d1ff" stroke-width="1.5"/>
+    <path class="gleam" d="M57 31a27 27 0 0 1 27-19" stroke="#fff" stroke-opacity=".8" stroke-dasharray="44" stroke-linecap="round" stroke-width="3"/>
+    <path d="M52 31a22 22 0 0 1 16 8" stroke="#f0faff" stroke-width="2" opacity=".36"/>
+  </g>
+  <g class="badge">
+    <rect x="103" y="40" width="46" height="52" rx="12" fill="#425987"/>
+    <rect x="103" y="38" width="46" height="51" rx="12" fill="url(#badge)" stroke="#fff" stroke-width="1.5"/>
+    <rect x="121" y="43" width="10" height="3" rx="1.5" fill="#8296b5"/>
+    <circle cx="126" cy="58" r="7" fill="url(#user)"/>
+    <path d="M113 78a13 11 0 0 1 26 0q0 2-2 2h-22q-2 0-2-2" fill="url(#user)"/>
+  </g>
 </svg>

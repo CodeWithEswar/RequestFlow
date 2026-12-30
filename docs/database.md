@@ -13,11 +13,13 @@ RequestFlow uses **Prisma ORM 6** (`6.19.3`) with a local **SQLite** database (`
 
 All database access is isolated on the server inside `src/server/database/`, `src/server/repositories/`, and `src/server/mappers/` (all guarded by `import "server-only"`). Client components never import Prisma runtime modules and consume serialized JSON DTO types from `src/types/`.
 
-### Dual Workspace Databases (Phase 05-R1)
+### Dual Database Providers (Phase 15-R2)
 
-- **Cloud Workspace (`cloudPrisma`)**: `src/server/database/cloud-prisma.ts` connected to `CLOUD_DATABASE_URL` (fallback: `DATABASE_URL` = `file:./requestflow.db`).
-- **Local Workspace (`localPrisma`)**: `src/server/database/local-prisma.ts` connected to `LOCAL_DATABASE_URL` (`file:./requestflow-demo.db`).
-- Selected strictly via `getDatabaseForWorkspace(workspace)` (`src/server/database/database-resolver.ts`) — zero runtime mutation of `DATABASE_URL` and zero cross-database queries. See [docs/workspaces.md](workspaces.md).
+- **Cloud Workspace (`getCloudPrisma()`)**: `src/server/database/cloud-prisma.ts` using **`src/generated/prisma-cloud`** (`prisma/cloud/schema.prisma`, **Supabase PostgreSQL**, `CLOUD_DATABASE_URL` / `CLOUD_DIRECT_URL`). Lazy-initialized — never connects during Local-only operations and never falls back to SQLite.
+- **Local Workspace (`getLocalPrisma()`)**: `src/server/database/local-prisma.ts` using **`src/generated/prisma-local`** (`prisma/local/schema.prisma`, **SQLite**, `LOCAL_DATABASE_URL`, default `prisma/requestflow-demo.db`).
+- **RLS Hardening**: Run `prisma/cloud/supabase-rls.sql` in Supabase SQL Editor after deploying Cloud migrations to enable RLS with zero permissive policies and revoke `anon`/`authenticated` Data API access.
+- **Live Diagnostics**: `src/server/database/diagnostics.ts` & protected `GET /api/system/status` run real `SELECT 1`, table checks, and Supabase Auth health probes without exposing credentials or hostnames.
+- Selected strictly via `getDatabaseForWorkspace(workspace)` (`src/server/database/database-resolver.ts`) — zero runtime mutation of `process.env.DATABASE_URL` and zero cross-database queries. See [docs/workspaces.md](workspaces.md).
 
 ## Entity Relationship Diagram
 

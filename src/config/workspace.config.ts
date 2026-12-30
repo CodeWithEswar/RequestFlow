@@ -16,6 +16,7 @@ const workspaceEnvSchema = z.object({
   ENABLE_LOCAL_WORKSPACE: z.string().optional(),
   ENABLE_LOCAL_DEMO_AUTH: z.string().optional(),
   CLOUD_DATABASE_URL: z.string().optional(),
+  CLOUD_DIRECT_URL: z.string().optional(),
   LOCAL_DATABASE_URL: z.string().optional(),
   DATABASE_URL: z.string().optional(),
   APP_ORIGIN: z.string().url().default("http://localhost:3000"),
@@ -28,7 +29,8 @@ export interface ResolvedWorkspaceConfig {
   appOrigin: string;
   isHostedEnvironment: boolean;
   isLoopbackOrigin: boolean;
-  cloudDatabaseUrl: string;
+  cloudDatabaseUrl?: string;
+  cloudDirectUrl?: string;
   localDatabaseUrl: string;
   supabaseUrl?: string;
   supabasePublishableKey?: string;
@@ -45,6 +47,18 @@ function hasValidUrl(raw: string | undefined): raw is string {
   }
 }
 
+export function isPostgresUrl(raw: string | undefined): raw is string {
+  if (!raw || !raw.trim()) return false;
+  try {
+    const parsed = new URL(raw.trim());
+    return (
+      parsed.protocol === "postgres:" || parsed.protocol === "postgresql:"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function getWorkspaceConfig(
   env: Record<string, string | undefined> = process.env
 ): ResolvedWorkspaceConfig {
@@ -53,6 +67,7 @@ export function getWorkspaceConfig(
     ENABLE_LOCAL_WORKSPACE: env.ENABLE_LOCAL_WORKSPACE,
     ENABLE_LOCAL_DEMO_AUTH: env.ENABLE_LOCAL_DEMO_AUTH,
     CLOUD_DATABASE_URL: env.CLOUD_DATABASE_URL,
+    CLOUD_DIRECT_URL: env.CLOUD_DIRECT_URL,
     LOCAL_DATABASE_URL: env.LOCAL_DATABASE_URL,
     DATABASE_URL: env.DATABASE_URL,
     APP_ORIGIN: env.APP_ORIGIN || undefined,
@@ -79,7 +94,12 @@ export function getWorkspaceConfig(
     parsed.data.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
     parsed.data.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  // Cloud workspace availability
+  const rawCloudDbUrl = parsed.data.CLOUD_DATABASE_URL?.trim();
+  const rawCloudDirectUrl = parsed.data.CLOUD_DIRECT_URL?.trim();
+
+  // Never silently fall back from Cloud PostgreSQL to Local SQLite!
+  const hasCloudPostgresUrl = isPostgresUrl(rawCloudDbUrl);
+
   const cloudExplicitlyDisabled = parsed.data.ENABLE_CLOUD_WORKSPACE === "false";
   const hasSupabaseConfig =
     hasValidUrl(supabaseUrl) && Boolean(supabasePublishableKey);
@@ -92,9 +112,15 @@ export function getWorkspaceConfig(
     : !hasSupabaseConfig
       ? {
           enabled: false,
-          reason: "Cloud authentication is not configured yet.",
+          reason: "Cloud authentication (Supabase) is not configured yet.",
         }
-      : { enabled: true };
+      : !hasCloudPostgresUrl
+        ? {
+            enabled: false,
+            reason:
+              "Cloud PostgreSQL (CLOUD_DATABASE_URL) is not configured yet.",
+          }
+        : { enabled: true };
 
   // Local workspace availability (fail closed on hosted deployments / non-loopback)
   const localExplicitlyDisabled =
@@ -119,16 +145,18 @@ export function getWorkspaceConfig(
           }
         : { enabled: true };
 
+  const localDatabaseUrl =
+    parsed.data.LOCAL_DATABASE_URL?.trim() || "file:./requestflow-demo.db";
+
   return {
     appOrigin,
     isHostedEnvironment,
     isLoopbackOrigin,
-    cloudDatabaseUrl:
-      parsed.data.CLOUD_DATABASE_URL?.trim() ||
-      parsed.data.DATABASE_URL?.trim() ||
-      "file:./requestflow.db",
-    localDatabaseUrl:
-      parsed.data.LOCAL_DATABASE_URL?.trim() || "file:./requestflow-demo.db",
+    cloudDatabaseUrl: hasCloudPostgresUrl ? rawCloudDbUrl : undefined,
+    cloudDirectUrl: isPostgresUrl(rawCloudDirectUrl)
+      ? rawCloudDirectUrl
+      : undefined,
+    localDatabaseUrl,
     supabaseUrl: hasSupabaseConfig ? supabaseUrl : undefined,
     supabasePublishableKey: hasSupabaseConfig
       ? supabasePublishableKey
@@ -164,7 +192,8 @@ export function assertWorkspaceEnabled(
   if (!status.enabled) {
     throw new AppError(
       ERROR_CODES.FORBIDDEN,
-      status.reason ?? `${workspace === "cloud" ? "Cloud" : "Local"} Workspace is unavailable.`,
+      status.reason ??
+        `${workspace === "cloud" ? "Cloud" : "Local"} Workspace is unavailable.`,
       403
     );
   }

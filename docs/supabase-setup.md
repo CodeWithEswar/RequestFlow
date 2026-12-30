@@ -54,32 +54,53 @@ In **Authentication → URL Configuration**:
 
 ## 5. Configure Local Environment Variables
 
-In `.env.local` (never commit this file):
+In `.env.local` (never commit this file or paste database passwords/tokens into chat):
 
 ```env
-AUTH_MODE=supabase
-ENABLE_LOCAL_DEMO_AUTH=false
 APP_ORIGIN=http://localhost:3000
+ENABLE_CLOUD_WORKSPACE=true
+ENABLE_LOCAL_WORKSPACE=true
+
+# Supabase Authentication
 NEXT_PUBLIC_SUPABASE_URL=https://<YOUR_PROJECT_REF>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<YOUR_PUBLISHABLE_KEY>
+
+# Cloud PostgreSQL (Supabase Dashboard -> Connect)
+# Runtime pooled connection (e.g. transaction pooler port 6543 with ?pgbouncer=true)
+CLOUD_DATABASE_URL="postgresql://postgres.<YOUR_PROJECT_REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:6543/postgres?pgbouncer=true"
+# Direct connection for Prisma migrations (port 5432)
+CLOUD_DIRECT_URL="postgresql://postgres.<YOUR_PROJECT_REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres"
+
+# Local SQLite (isolated demo database)
+LOCAL_DATABASE_URL="file:../requestflow-demo.db"
 ```
 
-Keep `DATABASE_URL="file:./requestflow.db"` in `.env`.
-
-## 6. Initialize the App Database & Test
+## 6. Generate Clients, Apply PostgreSQL Migrations & Harden RLS
 
 ```bash
+# 1. Generate both Cloud (PostgreSQL) and Local (SQLite) Prisma clients
 npm run db:generate
-npm run db:deploy
+
+# 2. Apply committed PostgreSQL migrations to Supabase
+npm run db:cloud:deploy
+
+# 3. Verify live PostgreSQL connectivity and schema tables (SELECT 1)
+npm run db:cloud:check
+
+# 4. Run prisma/cloud/supabase-rls.sql in the Supabase SQL Editor
+#    to enable RLS with no permissive policies and revoke anon/authenticated Data API access.
+
+# 5. Start the application
 npm run dev
 ```
 
-Visit `http://localhost:3000/login`, click **Continue with Google**, complete consent, and verify:
-- Redirect lands on `/dashboard` with your Google name, email, avatar, and `Creator` role.
+Visit `http://localhost:3000/login/cloud`, click **Continue with Google**, complete consent, and verify:
+- Redirect lands on `/dashboard` with your Google name, email, avatar, and `Creator` role stored in Supabase PostgreSQL.
 - Refreshing preserves the session.
-- Signing out returns to `/login` and clears session cookies.
+- **Settings → System status** shows live server-verified states for Supabase Authentication, Cloud PostgreSQL, and Cloud migrations.
+- Signing out returns to `/login/cloud` and clears session cookies.
 
-To grant `Reviewer` access to your verified Google user:
+To grant `Reviewer` access to your verified Google user in **Cloud PostgreSQL**:
 
 ```bash
 npm run auth:assign-role -- --email your-email@gmail.com --role Reviewer

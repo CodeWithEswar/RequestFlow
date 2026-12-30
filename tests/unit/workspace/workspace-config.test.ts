@@ -10,17 +10,41 @@ import { isSessionBoundToWorkspace } from "@/server/workspace/workspace-policy";
 import { createWorkspaceQueryKey } from "@/features/workspace/hooks/use-workspace";
 
 describe("Workspace configuration and binding policies", () => {
-  it("enables both workspaces locally when Supabase config is present and not hosted", () => {
+  it("enables both workspaces locally when Supabase auth AND Cloud PostgreSQL URL are present", () => {
     const cfg = getWorkspaceConfig({
       APP_ORIGIN: "http://localhost:3000",
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      CLOUD_DATABASE_URL:
+        "postgresql://postgres:secret@db.example.supabase.co:5432/postgres",
     });
 
     expect(isWorkspaceEnabled("cloud", cfg)).toBe(true);
     expect(isWorkspaceEnabled("local", cfg)).toBe(true);
-    expect(cfg.cloudDatabaseUrl).toBe("file:./requestflow.db");
+    expect(cfg.cloudDatabaseUrl).toBe(
+      "postgresql://postgres:secret@db.example.supabase.co:5432/postgres"
+    );
     expect(cfg.localDatabaseUrl).toBe("file:./requestflow-demo.db");
+  });
+
+  it("disables Cloud gracefully when CLOUD_DATABASE_URL is missing or non-PostgreSQL (never falls back to SQLite)", () => {
+    const missingDb = getWorkspaceConfig({
+      APP_ORIGIN: "http://localhost:3000",
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    });
+    expect(isWorkspaceEnabled("cloud", missingDb)).toBe(false);
+    expect(isWorkspaceEnabled("local", missingDb)).toBe(true);
+    expect(missingDb.cloudDatabaseUrl).toBeUndefined();
+
+    const sqliteUrl = getWorkspaceConfig({
+      APP_ORIGIN: "http://localhost:3000",
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      CLOUD_DATABASE_URL: "file:./requestflow.db",
+    });
+    expect(isWorkspaceEnabled("cloud", sqliteUrl)).toBe(false);
+    expect(sqliteUrl.cloudDatabaseUrl).toBeUndefined();
   });
 
   it("disables Cloud gracefully when Supabase env vars are missing while keeping Local enabled", () => {
@@ -39,6 +63,8 @@ describe("Workspace configuration and binding policies", () => {
       ENABLE_LOCAL_WORKSPACE: "true",
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      CLOUD_DATABASE_URL:
+        "postgresql://postgres:secret@db.example.supabase.co:5432/postgres",
       VERCEL: "1",
     });
     expect(isWorkspaceEnabled("cloud", hosted)).toBe(true);

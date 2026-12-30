@@ -35,6 +35,13 @@ yarn-error.log*
 /prisma/*.db-journal
 /prisma/*.db-wal
 /prisma/*.db-shm
+/prisma/local/*.db
+/prisma/local/*.db-journal
+/prisma/local/*.db-wal
+/prisma/local/*.db-shm
+
+# Generated Prisma clients
+/src/generated/
 
 # env files (can opt-in for committing if needed)
 .env

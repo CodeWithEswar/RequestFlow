@@ -97,4 +97,4 @@ Authorization (role permissions, Creator ownership, Reviewer visibility, and ser
 
 ## Dual Workspace Revision (Phase 05-R1)
 
-RequestFlow replaces the single global `AUTH_MODE` with concurrent, request-scoped **Cloud Workspace** (`/login/cloud`, `cloudPrisma`) and **Local Workspace** (`/login/local`, `localPrisma`) selection at `/workspace`. See [docs/workspaces.md](workspaces.md).
+RequestFlow supports concurrent, request-scoped **Cloud Workspace** (`/login/cloud`, Supabase PostgreSQL via `getCloudPrisma()`) and **Local Workspace** (`/login/local`, SQLite via `getLocalPrisma()`) selection at `/workspace`. See [docs/workspaces.md](workspaces.md).

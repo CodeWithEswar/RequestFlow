@@ -1,11 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 96" fill="none" role="img" aria-labelledby="ill-local">
-  <title id="ill-local">Local Workspace illustration</title>
-  <rect x="44" y="18" width="92" height="54" rx="9" stroke="#71717a" stroke-opacity="0.5" stroke-width="1.6" fill="#71717a" fill-opacity="0.07"/>
-  <rect x="56" y="30" width="38" height="5" rx="2.5" fill="#71717a" fill-opacity="0.4"/>
-  <rect x="56" y="42" width="28" height="4" rx="2" fill="#71717a" fill-opacity="0.24"/>
-  <rect x="56" y="52" width="46" height="4" rx="2" fill="#71717a" fill-opacity="0.24"/>
-  <circle cx="116" cy="46" r="10" stroke="#71717a" stroke-opacity="0.4" stroke-width="1.4" fill="#71717a" fill-opacity="0.08"/>
-  <path d="M111.5 46l3 3 6-6.2" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M32 76h116" stroke="#71717a" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
-  <rect x="76" y="72" width="28" height="4" rx="2" fill="#71717a" fill-opacity="0.35"/>
+  <title id="ill-local">Local workspace with an isolated database</title>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#f8fbff"/><stop offset="1" stop-color="#8da1bd"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".8" y2="1">
+      <stop stop-color="#42587e"/><stop offset="1" stop-color="#101d36"/>
+    </linearGradient>
+    <linearGradient id="disk">
+      <stop stop-color="#228865"/><stop offset=".32" stop-color="#5edfb2"/><stop offset=".6" stop-color="#39c797"/><stop offset="1" stop-color="#0b7754"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .screen { animation: wake .28s ease-out both }
+      .prompt { animation: draw .27s .16s ease-out both }
+      .disk { animation: seat .25s cubic-bezier(.2,.8,.3,1) both }
+    }
+    @keyframes wake { from { opacity: .6; transform: translateY(4px) } }
+    @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+    @keyframes seat { from { opacity: .4; transform: translateY(-8px) } }
+  </style>
+  <ellipse cx="89" cy="86" rx="69" ry="5" fill="#546a97" opacity=".16"/>
+  <g class="screen">
+    <rect x="31" y="8" width="106" height="71" rx="9" fill="url(#shell)" stroke="#96a7c1"/>
+    <rect x="36" y="13" width="96" height="61" rx="5" fill="url(#screen)"/>
+    <circle cx="44" cy="21" r="2" fill="#b6c8e0"/>
+    <circle cx="51" cy="21" r="2" fill="#b6c8e0"/>
+    <circle cx="58" cy="21" r="2" fill="#b6c8e0"/>
+    <path class="prompt" d="m58 36 10 9-10 9m19 0h15" pathLength="1" stroke-dasharray="1" stroke="#b7dbff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <path d="M30 75h107l13 5q0 5-8 5H24q-8 0-8-5z" fill="url(#shell)" stroke="#92a4bf"/>
+  <path d="M72 76h22" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <g class="disk" style="animation-delay:.12s">
+    <path d="M109 73v11a25 7 0 0 0 50 0V73" fill="url(#disk)"/>
+    <ellipse cx="134" cy="73" rx="25" ry="7" fill="#135941"/>
+  </g>
+  <g class="disk" style="animation-delay:.22s">
+    <path d="M109 60v11a25 7 0 0 0 50 0V60" fill="url(#disk)"/>
+    <ellipse cx="134" cy="60" rx="25" ry="7" fill="#135941"/>
+  </g>
+  <g class="disk" style="animation-delay:.32s">
+    <path d="M109 47v11a25 7 0 0 0 50 0V47" fill="url(#disk)"/>
+    <ellipse cx="134" cy="47" rx="25" ry="7" fill="#a1f2d6" stroke="#d6fff1"/>
+  </g>
 </svg>

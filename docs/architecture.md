@@ -24,9 +24,9 @@ flowchart TB
     Repo["Repositories & Mappers<br/>(src/server/repositories/)"]
   end
 
-  subgraph Storage["Isolated SQLite Persistence (Prisma 6)"]
-    CloudDB[("Cloud SQLite<br/>prisma/requestflow.db")]
-    LocalDB[("Local Demo SQLite<br/>prisma/requestflow-demo.db")]
+  subgraph Storage["Isolated Dual-Provider Persistence (Prisma 6)"]
+    CloudDB[("Cloud PostgreSQL<br/>(Supabase · prisma-cloud)")]
+    LocalDB[("Local Demo SQLite<br/>(prisma/requestflow-demo.db · prisma-local)")]
   end
 
   External["Supabase Auth<br/>(Google OAuth PKCE)"]
@@ -35,8 +35,8 @@ flowchart TB
   UI -.->|Page requests| Proxy
   Routes --> Auth --> WS --> RBAC --> Svc --> WF --> Repo
   Auth <-->|getUser() verification| External
-  Repo -->|cloudPrisma| CloudDB
-  Repo -->|localPrisma| LocalDB
+  Repo -->|getCloudPrisma()| CloudDB
+  Repo -->|getLocalPrisma()| LocalDB
 ```
 
 ## 2. End-to-End Request Lifecycle (Sequence)
@@ -81,7 +81,7 @@ flowchart LR
     CloudLogin --> Google["Google OAuth Consent"]
     Google --> SupaCallback["Supabase /auth/v1/callback"]
     SupaCallback --> AppCallback["/auth/callback (PKCE exchange)"]
-    AppCallback --> Sync["Sync User in cloudPrisma<br/>(default role: Creator)"]
+    AppCallback --> Sync["Sync User in Cloud PostgreSQL<br/>(default role: Creator)"]
     Sync --> CloudCookie["Supabase SSR HttpOnly Cookie"]
   end
 
@@ -100,15 +100,15 @@ flowchart LR
 flowchart TB
   Req["Incoming Authenticated Request"] --> Cookie["Read rf_workspace preference cookie"]
   Cookie --> Check{"Server Availability Check<br/>(getWorkspaceConfig)"}
-  Check -->|cloud enabled & Supabase session| CloudCtx["WorkspaceContext<br/>workspace = 'cloud'<br/>db = cloudPrisma"]
-  Check -->|local enabled & loopback & DemoSession| LocalCtx["WorkspaceContext<br/>workspace = 'local'<br/>db = localPrisma"]
+  Check -->|cloud enabled & Supabase session| CloudCtx["WorkspaceContext<br/>workspace = 'cloud'<br/>db = getCloudPrisma()"]
+  Check -->|local enabled & loopback & DemoSession| LocalCtx["WorkspaceContext<br/>workspace = 'local'<br/>db = getLocalPrisma()"]
   Check -->|mismatch / disabled| Reject["401 / 403 Structured Error"]
 
-  CloudCtx --> CloudFile[("prisma/requestflow.db")]
+  CloudCtx --> CloudFile[("Supabase PostgreSQL")]
   LocalCtx --> LocalFile[("prisma/requestflow-demo.db")]
 ```
 
-Key guarantee: `cloudPrisma` and `localPrisma` are distinct Prisma Client instances pointing to separate SQLite files. There is **no runtime mutation of `DATABASE_URL`**, **no cross-database join**, and **no Cloud-to-Local sync**.
+Key guarantee: `getCloudPrisma()` (`src/generated/prisma-cloud`, PostgreSQL) and `getLocalPrisma()` (`src/generated/prisma-local`, SQLite) are completely separate generated Prisma Clients with separate migration histories. There is **no runtime mutation of `DATABASE_URL`**, **no silent fallback from Cloud to Local**, and **no Cloud-to-Local sync**.
 
 ## 5. Creator–Reviewer Collaboration Flow
 

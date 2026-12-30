@@ -13,18 +13,19 @@ const AUTH_SYNC_CHANNEL = "requestflow-auth-sync";
 const AUTH_SYNC_STORAGE_KEY = "requestflow-auth-event";
 
 function broadcastAuthChange(type: "signed-in" | "signed-out") {
+  const event = { type, at: Date.now() };
   try {
-    if (typeof BroadcastChannel !== "undefined") {
-      const channel = new BroadcastChannel(AUTH_SYNC_CHANNEL);
-      channel.postMessage({ type, at: Date.now() });
-      channel.close();
-    }
-    window.localStorage.setItem(
-      AUTH_SYNC_STORAGE_KEY,
-      JSON.stringify({ type, at: Date.now() })
-    );
+    // Storage events reach other tabs only. The initiating tab already navigates.
+    window.localStorage.setItem(AUTH_SYNC_STORAGE_KEY, JSON.stringify(event));
   } catch {
-    // Ignore storage/broadcast restrictions in private browsing modes.
+    // Storage can be disabled in private browsing.
+    try {
+      const channel = new BroadcastChannel(AUTH_SYNC_CHANNEL);
+      channel.postMessage(event);
+      channel.close();
+    } catch {
+      // Tab synchronization is optional when both browser APIs are unavailable.
+    }
   }
 }
 
@@ -129,11 +130,9 @@ export function useGoogleSignIn() {
         if (error) {
           throw new Error("Unable to start Google sign-in. Please try again.");
         }
-      } catch (error) {
+      } catch {
         lockRef.current = false;
-        throw error instanceof Error
-          ? error
-          : new Error("Unable to start Google sign-in. Please try again.");
+        throw new Error("Unable to start Google sign-in. Please try again.");
       }
     },
     onError: (error) => {
@@ -238,7 +237,6 @@ export function useLogout() {
         description: "Your session has been cleared.",
       });
       router.replace(data.redirectTo || "/workspace");
-      router.refresh();
     },
     onError: (error) => {
       toast.error("Sign-out failed", {

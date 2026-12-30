@@ -65,6 +65,7 @@ describe("Authentication API routes and mocked OAuth callback", () => {
     process.env.APP_ORIGIN = "http://localhost:3000";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+    process.env.CLOUD_DATABASE_URL = "postgresql://localhost/requestflow_callback_test";
     delete process.env.ENABLE_CLOUD_WORKSPACE;
     delete process.env.ENABLE_LOCAL_WORKSPACE;
     delete process.env.ENABLE_LOCAL_DEMO_AUTH;
@@ -178,6 +179,17 @@ describe("Authentication API routes and mocked OAuth callback", () => {
       })
     );
     expect(invalid.status).toBe(400);
+  });
+
+  it("blocks OAuth before exchanging a code when Cloud storage is missing", async () => {
+    delete process.env.CLOUD_DATABASE_URL;
+    const response = await getCallback(
+      new NextRequest("http://localhost:3000/auth/callback?code=unused")
+    );
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/auth-error?reason=mode_unavailable"
+    );
+    expect(mockExchangeCodeForSession).not.toHaveBeenCalled();
   });
 
   it("handles mocked Supabase OAuth callback bound to Cloud workspace", async () => {

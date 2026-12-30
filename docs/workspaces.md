@@ -7,12 +7,13 @@ RequestFlow supports two concurrent, strictly isolated workspaces powered by the
 | Feature | Cloud Workspace | Local Workspace |
 | --- | --- | --- |
 | Authentication | Supabase Google OAuth (PKCE) | Seeded local demo accounts |
-| Database | `prisma/requestflow.db` (`cloudPrisma`) | `prisma/requestflow-demo.db` (`localPrisma`) |
+| Database | Supabase PostgreSQL (`getCloudPrisma()`, `src/generated/prisma-cloud`) | Isolated SQLite `prisma/requestflow-demo.db` (`getLocalPrisma()`, `src/generated/prisma-local`) |
+| Schema & Migrations | `prisma/cloud/schema.prisma` + `prisma/cloud/migrations/` | `prisma/local/schema.prisma` + `prisma/local/migrations/` |
 | Role assignment | Default `Creator`, admin CLI for `Reviewer` | Fixed `Demo Creator` / `Demo Reviewer` |
 | Data sharing | None | None |
 | Public hosting | Supported | Disabled (fail-closed) |
 
-> **Important distinction:** Supabase Auth handles identity verification only. Cloud Workspace data is stored on the application server's SQLite database (`requestflow.db`) — not automatically synced to Supabase PostgreSQL or browser offline storage.
+> **Dual-provider guarantee:** Cloud Workspace stores persistent data in **Supabase PostgreSQL** (never silently falls back to SQLite when `CLOUD_DATABASE_URL` is missing or unavailable), while Local Workspace uses an **isolated SQLite database** for zero-credential local evaluation. The two workspaces never sync automatically.
 
 ## Request-Scoped Context (No Global Mutable State)
 

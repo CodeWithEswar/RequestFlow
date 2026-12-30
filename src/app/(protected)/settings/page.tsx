@@ -19,6 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeSelector } from "./theme-selector";
 import { PreferencesPanel } from "./preferences-panel";
+import { SystemStatusPanel } from "./system-status-panel";
 import { cn } from "@/lib/utils";
 
 async function SettingsContent() {
@@ -92,7 +93,7 @@ async function SettingsContent() {
               <dd className="mt-1 flex items-center gap-1.5 font-medium">
                 <AppIcon name={workspaceIconName} size={15} />
                 {isCloud
-                  ? "Cloud Workspace (Google · Server SQLite)"
+                  ? "Cloud Workspace (Google · Supabase PostgreSQL)"
                   : "Local Workspace (Demo · Isolated SQLite)"}
               </dd>
             </div>
@@ -109,6 +110,19 @@ async function SettingsContent() {
               Change workspace
             </Link>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">System status</CardTitle>
+          <CardDescription>
+            Live server-verified connectivity states for authentication,
+            databases, migrations, and the workflow engine.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SystemStatusPanel />
         </CardContent>
       </Card>
     </PageContainer>

@@ -4,6 +4,8 @@ import { getWorkspaceConfig } from "@/config/workspace.config";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
 import { AppShell, ShellSkeleton } from "@/components/shell";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 async function ShellGate({ children }: { children: ReactNode }) {
   const context = await resolveWorkspaceContext();
   if (!context) {

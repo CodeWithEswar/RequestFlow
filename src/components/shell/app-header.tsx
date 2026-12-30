@@ -40,7 +40,7 @@ export function AppHeader({
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
           aria-haspopup="dialog"
-          className="size-10 shrink-0 lg:hidden"
+          className="size-9 shrink-0 lg:hidden"
         >
           <HugeiconsIcon icon={Menu01Icon} size={20} aria-hidden="true" />
         </Button>
@@ -91,7 +91,7 @@ export function AppHeader({
           size="icon"
           onClick={onOpenSearch}
           aria-label="Search requests and navigation"
-          className="size-10 sm:hidden"
+          className="size-9 sm:hidden"
         >
           <HugeiconsIcon icon={Search01Icon} size={18} aria-hidden="true" />
         </Button>

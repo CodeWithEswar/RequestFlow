@@ -37,8 +37,8 @@ export function StatusSummary({
       aria-label="Overall system status"
       className="rounded-xl border bg-card"
     >
-      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex min-w-0 items-start gap-3">
+      <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+        <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
           <HugeiconsIcon
             icon={meta.icon}
             size={18}
@@ -59,12 +59,10 @@ export function StatusSummary({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3 pl-7 sm:justify-end sm:pl-0">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="font-mono font-medium text-foreground tabular-nums">
-              {healthyCount}/{activeCount} healthy
-            </span>
-          </div>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/60 pt-2.5 sm:justify-end sm:border-0 sm:pt-0">
+          <span className="font-mono text-xs font-medium text-foreground tabular-nums">
+            {healthyCount}/{activeCount} healthy
+          </span>
           <StatusRefreshButton isFetching={isFetching} onRefresh={onRefresh} />
         </div>
       </div>

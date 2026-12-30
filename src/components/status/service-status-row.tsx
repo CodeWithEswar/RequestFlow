@@ -29,25 +29,31 @@ export function ServiceStatusRow({ service }: { service: PublicServiceCheck }) {
 
   return (
     <div className="transition-colors duration-150 motion-reduce:transition-none">
-      <div className="flex min-h-[64px] flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={detailId}
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex min-h-[62px] w-full cursor-pointer flex-col gap-2 px-3.5 py-3 text-left transition-colors duration-150 outline-none hover:bg-muted/25 focus-visible:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 motion-reduce:transition-none"
+      >
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg border bg-muted/40 text-foreground">
             <HugeiconsIcon icon={Icon} size={15} aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">{service.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground sm:truncate">
               {service.description}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-4 pl-11 sm:justify-end sm:pl-0">
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <div className="flex w-full shrink-0 items-center justify-between gap-3 pl-[42px] sm:w-auto sm:justify-end sm:gap-4 sm:pl-0">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums sm:text-xs">
             {formatLatencyMs(service.latencyMs)}
           </span>
 
-          <div className="flex items-center gap-3">
+          <span className="flex items-center gap-2 sm:gap-3">
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap",
@@ -61,13 +67,9 @@ export function ServiceStatusRow({ service }: { service: PublicServiceCheck }) {
               {meta.label}
             </span>
 
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls={detailId}
-              aria-label={`Toggle details for ${service.name}`}
-              onClick={() => setExpanded((prev) => !prev)}
-              className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+            <span
+              className="inline-flex size-6 items-center justify-center text-muted-foreground"
+              aria-hidden="true"
             >
               <HugeiconsIcon
                 icon={ArrowDown01Icon}
@@ -76,17 +78,16 @@ export function ServiceStatusRow({ service }: { service: PublicServiceCheck }) {
                   "transition-transform duration-150 motion-reduce:transition-none",
                   expanded && "rotate-180"
                 )}
-                aria-hidden="true"
               />
-            </button>
-          </div>
+            </span>
+          </span>
         </div>
-      </div>
+      </button>
 
       {expanded && (
         <div
           id={detailId}
-          className="border-t bg-muted/20 px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5 sm:pl-16"
+          className="border-t bg-muted/20 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5 sm:pl-16"
         >
           <p className="font-medium text-foreground">{service.detail}</p>
           <p className="mt-1">{service.technicalNote}</p>

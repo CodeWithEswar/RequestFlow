@@ -6,16 +6,16 @@ import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 
 export function StatusPageHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-[60px] w-full max-w-[960px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-[960px] items-center justify-between gap-3 px-4 sm:h-[60px] sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <Link
             href="/"
             className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <BrandLockup size="sm" />
           </Link>
-          <span className="text-border" aria-hidden="true">
+          <span className="select-none text-muted-foreground/45" aria-hidden="true">
             /
           </span>
           <span className="truncate text-sm font-medium text-muted-foreground">

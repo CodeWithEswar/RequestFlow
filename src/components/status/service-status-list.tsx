@@ -33,13 +33,11 @@ export function ServiceStatusList({
         ))}
       </div>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
         Local demo workspace:{" "}
         <span className="font-medium text-foreground">
-          {localWorkspace.enabled ? "Enabled (loopback)" : "Disabled on hosted runtime"}
+          {localWorkspace.note}
         </span>
-        {" — "}
-        {localWorkspace.note}
       </p>
     </section>
   );

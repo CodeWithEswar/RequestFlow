@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { CloudIcon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { AppIcon } from "@/components/icons";
+import { BrandLockup } from "@/components/brand";
 import { validateSafeRedirectPath } from "@/config/auth.config";
 import { getWorkspaceConfig } from "@/config/workspace.config";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -41,7 +43,7 @@ async function CloudLoginContent({ searchParams }: CloudLoginPageProps) {
       <CardHeader className="space-y-3 text-center">
         <div className="mx-auto flex items-center gap-2">
           <Badge variant="secondary" className="gap-1.5 px-2.5 py-1">
-            <HugeiconsIcon icon={CloudIcon} size={13} aria-hidden="true" />
+            <AppIcon name="cloudWorkspace" size={14} />
             Cloud Workspace
           </Badge>
         </div>
@@ -98,9 +100,9 @@ export default function CloudLoginPage({ searchParams }: CloudLoginPageProps) {
         className="flex min-h-dvh flex-col justify-between p-4 sm:p-8"
       >
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm font-semibold tracking-tight lg:hidden">
-            {appConfig.name}
-          </span>
+          <div className="lg:hidden">
+            <BrandLockup size="sm" />
+          </div>
           <div className="ml-auto">
             <ThemeSwitcher />
           </div>

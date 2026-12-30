@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" role="img" aria-labelledby="ill-not-found">
+  <title id="ill-not-found">Page not found illustration</title>
+  <rect x="26" y="14" width="52" height="60" rx="9" stroke="#71717a" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4" fill="#71717a" fill-opacity="0.05"/>
+  <rect x="36" y="28" width="24" height="4.5" rx="2.2" fill="#71717a" fill-opacity="0.32"/>
+  <rect x="36" y="39" width="32" height="4" rx="2" fill="#71717a" fill-opacity="0.2"/>
+  <circle cx="76" cy="54" r="15" stroke="#71717a" stroke-opacity="0.55" stroke-width="1.8" fill="#71717a" fill-opacity="0.06"/>
+  <path d="M87 65l9 9" stroke="#71717a" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M72 50l8 8M80 50l-8 8" stroke="#71717a" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

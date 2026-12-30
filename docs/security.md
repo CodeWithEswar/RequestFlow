@@ -36,6 +36,14 @@
 - **Safe workspace switching:** `POST /api/workspace/switch` validates origin and target availability, signs out the current session, clears cookies, and updates `rf_workspace`; the client cancels in-flight queries and clears the TanStack Query cache.
 - **No public Local impersonation:** Local Workspace automatically disables itself on hosted deployments or non-loopback `APP_ORIGIN`. See [docs/workspaces.md](workspaces.md).
 
+## REST API Security Controls (Phase 07)
+
+- **Body & media-type enforcement:** JSON mutation routes require `Content-Type: application/json`, enforce a `64 KB` body size limit, reject malformed JSON, and use `.strict()` Zod schemas (`parseEmptyMutationBody` rejects unexpected properties on workflow transitions).
+- **CSRF defense:** All state-changing `/api/requests/*`, `/api/workspace*`, and `/api/auth/*` endpoints validate `Origin` against trusted `APP_ORIGIN` (allowing loopback equivalents only in non-hosted local mode).
+- **Safe route IDs:** `[id]` params are validated against `/^[A-Za-z0-9_-]{1,128}$/` before reaching Prisma.
+- **No-store responses:** All authenticated API endpoints set `Cache-Control: no-store, private`.
+- **Rate limiting note:** No distributed rate limiter (Redis) is used in this single-node assessment architecture; hosted deployments should add edge/platform rate limiting.
+
 ## SQLite & Deployment Limitations
 
 - SQLite uses a local file database and single-writer locking; it requires persistent disk storage and is **not** suitable for ephemeral serverless deployments (e.g., standard Vercel serverless functions).

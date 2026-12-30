@@ -7,10 +7,10 @@ import {
   type CreateRequestInput,
 } from "@/schemas/request.schema";
 
-export function useCreateRequestForm() {
+export function useCreateRequestForm(defaultValues?: CreateRequestInput) {
   return useForm<CreateRequestInput>({
     resolver: zodResolver(createRequestSchema),
-    defaultValues: {
+    defaultValues: defaultValues ?? {
       title: "",
       description: "",
     },

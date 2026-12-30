@@ -8,7 +8,9 @@ import {
 } from "@/constants/workflow-actions";
 import {
   createRequestSchema,
+  updateRequestSchema,
   type CreateRequestInput,
+  type UpdateRequestInput,
 } from "@/schemas/request.schema";
 import { workflowActionSchema } from "@/schemas/workflow.schema";
 import { AppError } from "@/server/errors/app-error";
@@ -20,7 +22,10 @@ import {
 import {
   createRequestWithInitialEvent,
 } from "@/server/repositories/request-persistence";
-import { findRequestByIdWithHistory } from "@/server/repositories/request.repository";
+import {
+  conditionalUpdateDraftRequest,
+  findRequestByIdWithHistory,
+} from "@/server/repositories/request.repository";
 import { toSerializedRequest } from "@/server/mappers/request.mapper";
 import { toSerializedWorkflowEvent } from "@/server/mappers/workflow-event.mapper";
 import { getTransitionDefinition } from "@/server/workflow/transition-validator";
@@ -223,6 +228,85 @@ export function cancelRequestForWorkspace(
     { requestId, action: WORKFLOW_ACTIONS.CANCEL },
     context
   );
+}
+
+export async function updateDraftRequestForWorkspace(
+  requestId: string,
+  rawInput: UpdateRequestInput,
+  providedContext?: WorkspaceContext
+): Promise<{
+  request: SerializedRequest;
+  eligibleActions: WorkflowActionEligibility[];
+}> {
+  const context = await resolveContext(providedContext);
+
+  if (!hasPermission(context.user.role, PERMISSIONS.REQUEST_CREATE)) {
+    throw toAuthorizationError({
+      allowed: false,
+      reason: "PERMISSION_DENIED",
+    });
+  }
+
+  const parsed = updateRequestSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new AppError(
+      ERROR_CODES.VALIDATION_ERROR,
+      "Please check the request details and try again.",
+      400,
+      extractFieldErrors(parsed.error.issues)
+    );
+  }
+
+  const existing = await findRequestByIdWithHistory(requestId, context.db);
+  if (!existing || existing.createdBy !== context.user.id) {
+    throw new AppError(
+      ERROR_CODES.NOT_FOUND,
+      "The requested resource was not found.",
+      404
+    );
+  }
+
+  if (existing.status !== "Draft") {
+    throw new AppError(
+      ERROR_CODES.CONFLICT,
+      "Only Draft requests can be edited.",
+      409
+    );
+  }
+
+  const result = await conditionalUpdateDraftRequest(
+    {
+      id: existing.id,
+      ownerId: context.user.id,
+      title: parsed.data.title,
+      description: parsed.data.description,
+    },
+    context.db
+  );
+
+  if (!result.updated) {
+    throw new AppError(
+      ERROR_CODES.CONFLICT,
+      "This request was modified or submitted concurrently. Please refresh and try again.",
+      409
+    );
+  }
+
+  const updated = await findRequestByIdWithHistory(existing.id, context.db);
+  if (!updated) {
+    throw new AppError(
+      ERROR_CODES.NOT_FOUND,
+      "The requested resource was not found.",
+      404
+    );
+  }
+
+  return {
+    request: toSerializedRequest(updated),
+    eligibleActions: getActionEligibility(context.user, updated, {
+      workspaceAvailable: true,
+    }),
+  };
 }
 
 export async function getRequestByIdForWorkspace(

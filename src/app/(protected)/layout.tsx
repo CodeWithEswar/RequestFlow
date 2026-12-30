@@ -1,15 +1,35 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/server/auth/current-user";
-import { PageContainer } from "@/components/layout";
-import { Skeleton } from "@/components/ui/skeleton";
+import { getWorkspaceConfig } from "@/config/workspace.config";
+import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
+import { AppShell, ShellSkeleton } from "@/components/shell";
 
-async function AuthGate({ children }: { children: ReactNode }) {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
+async function ShellGate({ children }: { children: ReactNode }) {
+  const context = await resolveWorkspaceContext();
+  if (!context) {
+    redirect("/workspace");
   }
-  return <>{children}</>;
+
+  const config = getWorkspaceConfig();
+  const safeUser = {
+    id: context.user.id,
+    name: context.user.name,
+    email: context.user.email,
+    avatarUrl: context.user.avatarUrl,
+    role: context.user.role,
+    authSource: context.user.authSource,
+    workspace: context.workspace,
+  };
+
+  return (
+    <AppShell
+      user={safeUser}
+      workspace={context.workspace}
+      availability={config.availability}
+    >
+      {children}
+    </AppShell>
+  );
 }
 
 export default function ProtectedLayout({
@@ -18,17 +38,8 @@ export default function ProtectedLayout({
   children: ReactNode;
 }) {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-dvh bg-background">
-          <PageContainer className="space-y-6">
-            <Skeleton className="h-10 w-48" />
-            <Skeleton className="h-44 w-full rounded-2xl" />
-          </PageContainer>
-        </main>
-      }
-    >
-      <AuthGate>{children}</AuthGate>
+    <Suspense fallback={<ShellSkeleton />}>
+      <ShellGate>{children}</ShellGate>
     </Suspense>
   );
 }

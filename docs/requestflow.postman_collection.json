@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "RequestFlow API (Local Demo)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Reproducible local API testing collection using Demo Creator and Demo Reviewer sessions. Uses Postman's cookie jar automatically."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
+    { "key": "requestId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Workspace Availability",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/workspace" }
+    },
+    {
+      "name": "Login as Demo Creator",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "{{baseUrl}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"account\":\"creator\"}" },
+        "url": "{{baseUrl}}/api/auth/demo"
+      }
+    },
+    {
+      "name": "Current User",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+    },
+    {
+      "name": "Create Request (Draft)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "{{baseUrl}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Development equipment\",\"description\":\"Requesting a new workstation for engineering tasks.\"}"
+        },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "List Requests",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests?page=1&pageSize=20&sortBy=createdAt&sortOrder=desc"
+      }
+    },
+    {
+      "name": "Get Request Detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "Submit Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/submit"
+      }
+    },
+    {
+      "name": "Get Actions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/actions"
+      }
+    },
+    {
+      "name": "Get History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/history"
+      }
+    },
+    {
+      "name": "Login as Demo Reviewer",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "{{baseUrl}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"account\":\"reviewer\"}" },
+        "url": "{{baseUrl}}/api/auth/demo"
+      }
+    },
+    {
+      "name": "Approve Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/approve"
+      }
+    },
+    {
+      "name": "Reject Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/reject"
+      }
+    },
+    {
+      "name": "Cancel Request",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/cancel"
+      }
+    },
+    {
+      "name": "Dashboard Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard/summary"
+      }
+    },
+    {
+      "name": "Dashboard Activity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard/activity?limit=10"
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }],
+        "url": "{{baseUrl}}/api/auth/logout"
+      }
+    }
+  ]
+}

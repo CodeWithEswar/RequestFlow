@@ -3,7 +3,13 @@ import { updateSupabaseSession } from "@/lib/supabase/session";
 
 const WORKSPACE_COOKIE_NAME = "rf_workspace";
 const DEMO_COOKIE_NAME = "rf_demo_session";
-const PROTECTED_PREFIXES = ["/dashboard"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/requests",
+  "/review",
+  "/activity",
+  "/settings",
+];
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(

@@ -1,32 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  File01Icon,
-  Clock01Icon,
-  CheckmarkCircle02Icon,
-  SecurityCheckIcon,
-  UserCheck01Icon,
-} from "@hugeicons/core-free-icons";
-import { appConfig } from "@/config/app.config";
+import { SecurityCheckIcon } from "@hugeicons/core-free-icons";
+import { BrandLockup } from "@/components/brand";
+import { AppIcon } from "@/components/icons";
+import { ILLUSTRATION_ASSETS, PATTERN_ASSETS } from "@/lib/assets";
 import { designConfig } from "@/config/design.config";
 
 const stages = [
   {
     label: "Created",
     detail: "Draft saved safely",
-    icon: File01Icon,
+    icon: "drafts" as const,
   },
   {
     label: "Submitted",
     detail: "Awaiting reviewer decision",
-    icon: Clock01Icon,
+    icon: "submitted" as const,
   },
   {
     label: "Resolved",
-    detail: "Approved or declined",
-    icon: CheckmarkCircle02Icon,
+    detail: "Approved or rejected",
+    icon: "resolved" as const,
   },
 ] as const;
 
@@ -37,28 +34,37 @@ export function AuthBrandPanel() {
     <aside className="relative hidden flex-col justify-between overflow-hidden border-r bg-card p-10 lg:flex xl:p-14">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,var(--accent)_0%,transparent_48%)] opacity-50"
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{ backgroundImage: `url(${PATTERN_ASSETS.workflowGrid})` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 opacity-80"
+        style={{ backgroundImage: `url(${PATTERN_ASSETS.connectionPattern})` }}
       />
 
-      <div className="relative z-10 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl border bg-background font-semibold tracking-tight shadow-xs">
-          RF
-        </div>
-        <div>
-          <p className="text-sm font-semibold tracking-tight">
-            {appConfig.name}
-          </p>
-          <p className="text-xs text-muted-foreground">{appConfig.tagline}</p>
-        </div>
+      <div className="relative z-10">
+        <BrandLockup size="md" showTagline />
       </div>
 
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: designConfig.animation.slow }}
-        className="relative z-10 max-w-md space-y-8"
+        className="relative z-10 max-w-md space-y-6"
       >
-        <div className="space-y-3">
+        <div className="rounded-2xl border bg-background/85 p-4 shadow-xs">
+          <Image
+            src={ILLUSTRATION_ASSETS.authentication}
+            alt="RequestFlow workflow lifecycle from draft to resolution"
+            width={320}
+            height={200}
+            unoptimized
+            className="mx-auto h-40 w-auto select-none"
+          />
+        </div>
+
+        <div className="space-y-2.5">
           <h2 className="text-3xl font-semibold tracking-tight">
             Structured approvals without the friction.
           </h2>
@@ -68,61 +74,24 @@ export function AuthBrandPanel() {
           </p>
         </div>
 
-        <div className="rounded-2xl border bg-background/80 p-5 shadow-xs backdrop-blur-xs">
-          <p className="mb-4 text-xs font-medium text-muted-foreground">
-            Controlled workflow lifecycle
-          </p>
-          <ol className="space-y-4">
-            {stages.map((stage, index) => (
-              <li key={stage.label} className="flex items-start gap-3">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted">
-                  <HugeiconsIcon
-                    icon={stage.icon}
-                    size={16}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">
-                    {index + 1}. {stage.label}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {stage.detail}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border bg-background/70 p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-              <HugeiconsIcon
-                icon={File01Icon}
-                size={16}
-                aria-hidden="true"
-              />
-              Creator workspace
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Draft, submit, and monitor your approval requests.
-            </p>
-          </div>
-          <div className="rounded-xl border bg-background/70 p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-              <HugeiconsIcon
-                icon={UserCheck01Icon}
-                size={16}
-                aria-hidden="true"
-              />
-              Reviewer workspace
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Evaluate submitted requests with clear decisions.
-            </p>
-          </div>
-        </div>
+        <ol className="grid grid-cols-3 gap-2.5">
+          {stages.map((stage, index) => (
+            <li
+              key={stage.label}
+              className="rounded-xl border bg-background/80 p-3"
+            >
+              <div className="mb-2 flex size-7 items-center justify-center rounded-lg border bg-muted text-foreground">
+                <AppIcon name={stage.icon} size={15} />
+              </div>
+              <p className="text-xs font-semibold">
+                {index + 1}. {stage.label}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                {stage.detail}
+              </p>
+            </li>
+          ))}
+        </ol>
       </motion.div>
 
       <div className="relative z-10 flex items-center gap-2 text-xs text-muted-foreground">

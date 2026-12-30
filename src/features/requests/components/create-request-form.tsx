@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type FormEvent } from "react";
+import { useEffect, useId, useRef, type FormEvent } from "react";
 import { useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,18 +10,31 @@ import { CharacterCounter } from "@/components/forms/character-counter";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useCreateRequestForm } from "@/features/requests/hooks/use-create-request-form";
 import { REQUEST_LIMITS } from "@/constants/request-limits";
+import { isApiClientError } from "@/lib/api/api-error";
 import type { CreateRequestInput } from "@/schemas/request.schema";
 
 interface CreateRequestFormProps {
   onSubmit: (values: CreateRequestInput) => Promise<void>;
   onCancel?: () => void;
+  defaultValues?: CreateRequestInput;
+  submitLabel?: string;
+  pendingLabel?: string;
+  showDraftNotice?: boolean;
+  resetOnSuccess?: boolean;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 export function CreateRequestForm({
   onSubmit,
   onCancel,
+  defaultValues,
+  submitLabel = "Save draft",
+  pendingLabel = "Saving draft...",
+  showDraftNotice = true,
+  resetOnSuccess = true,
+  onDirtyChange,
 }: CreateRequestFormProps) {
-  const form = useCreateRequestForm();
+  const form = useCreateRequestForm(defaultValues);
   const titleId = useId();
   const descriptionId = useId();
   const submissionLock = useRef(false);
@@ -32,8 +45,12 @@ export function CreateRequestForm({
     handleSubmit,
     setError,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = form;
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const title = useWatch({
     control,
@@ -51,11 +68,17 @@ export function CreateRequestForm({
 
     try {
       await onSubmit(values);
-      reset();
-    } catch {
+      if (resetOnSuccess) {
+        reset(defaultValues ?? { title: "", description: "" });
+      }
+      onDirtyChange?.(false);
+    } catch (error) {
+      const message = isApiClientError(error)
+        ? error.message
+        : "Unable to save your request. Please try again.";
       setError("root.server", {
         type: "server",
-        message: "Unable to create your request. Please try again.",
+        message,
       });
     } finally {
       submissionLock.current = false;
@@ -117,8 +140,8 @@ export function CreateRequestForm({
           id={descriptionId}
           placeholder="Provide your request details..."
           maxLength={REQUEST_LIMITS.DESCRIPTION_MAX_LENGTH}
-          rows={5}
-          className="min-h-32 resize-y text-base sm:text-sm"
+          rows={6}
+          className="min-h-36 resize-y text-base sm:text-sm"
           aria-required="true"
           aria-invalid={!!errors.description}
           aria-describedby={
@@ -131,12 +154,15 @@ export function CreateRequestForm({
         />
       </FieldWrapper>
 
-      <div className="rounded-lg border bg-muted/40 p-4">
-        <p className="text-sm font-medium">Saved as draft</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Your request will not be sent for review until you submit it.
-        </p>
-      </div>
+      {showDraftNotice && (
+        <div className="rounded-lg border bg-muted/40 p-4">
+          <p className="text-sm font-medium">What happens next?</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Your request is saved as a Draft. You can review and edit it before
+            submitting it to a Reviewer.
+          </p>
+        </div>
+      )}
 
       {errors.root?.server && (
         <div
@@ -163,9 +189,9 @@ export function CreateRequestForm({
         <SubmitButton
           className="min-h-11 w-full sm:w-auto"
           isPending={isSubmitting}
-          pendingLabel="Creating draft..."
+          pendingLabel={pendingLabel}
         >
-          Create draft
+          {submitLabel}
         </SubmitButton>
       </div>
     </form>

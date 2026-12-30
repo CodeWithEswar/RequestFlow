@@ -53,6 +53,15 @@ In development mode, the design system showcase is available at [http://localhos
 
 ## Documentation
 
+- [Creator Workspace](docs/creator-workspace.md)
+- [Dashboard Architecture](docs/dashboard.md)
+- [Analytics Formulas & Contract](docs/analytics.md)
+- [Brand Guidelines](docs/brand-guidelines.md)
+- [Custom Icon System](docs/icon-system.md)
+- [Application Shell](docs/application-shell.md)
+- [Navigation & Route Map](docs/navigation.md)
+- [REST API Reference](docs/api.md)
+- [API Testing Guide](docs/api-testing.md)
 - [Dual Workspace Architecture](docs/workspaces.md)
 - [Workflow & State Machine Engine](docs/workflow-engine.md)
 - [Authentication Architecture](docs/authentication.md)

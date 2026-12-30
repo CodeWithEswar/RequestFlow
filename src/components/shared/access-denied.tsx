@@ -1,6 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Shield01Icon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 interface AccessDeniedProps {
@@ -30,12 +32,15 @@ export function AccessDenied({
       className="mx-auto w-full max-w-md shadow-sm"
     >
       <CardHeader className="items-center space-y-3 text-center">
-        <div
+        <Image
+          src={ILLUSTRATION_ASSETS.accessDenied}
+          alt=""
           aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-xl border bg-muted text-foreground"
-        >
-          <HugeiconsIcon icon={Shield01Icon} size={22} />
-        </div>
+          width={120}
+          height={88}
+          unoptimized
+          className="h-20 w-auto select-none"
+        />
         <div className="space-y-1.5">
           <CardTitle className="text-xl font-semibold">{title}</CardTitle>
           <CardDescription className="leading-relaxed">

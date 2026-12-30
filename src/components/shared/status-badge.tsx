@@ -1,11 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  File01Icon,
-  Clock01Icon,
-  CheckmarkCircle02Icon,
-  CancelCircleIcon,
-  Cancel01Icon,
-} from "@hugeicons/core-free-icons";
+import { AppIcon, type AppIconName } from "@/components/icons";
 import {
   REQUEST_STATUSES,
   type RequestStatus,
@@ -13,34 +6,34 @@ import {
 
 const statusConfig = {
   [REQUEST_STATUSES.DRAFT]: {
-    icon: File01Icon,
+    icon: "drafts",
     color: "var(--status-draft)",
     background: "var(--status-draft-bg)",
   },
   [REQUEST_STATUSES.SUBMITTED]: {
-    icon: Clock01Icon,
+    icon: "submitted",
     color: "var(--status-submitted)",
     background: "var(--status-submitted-bg)",
   },
   [REQUEST_STATUSES.APPROVED]: {
-    icon: CheckmarkCircle02Icon,
+    icon: "approved",
     color: "var(--status-approved)",
     background: "var(--status-approved-bg)",
   },
   [REQUEST_STATUSES.REJECTED]: {
-    icon: CancelCircleIcon,
+    icon: "rejected",
     color: "var(--status-rejected)",
     background: "var(--status-rejected-bg)",
   },
   [REQUEST_STATUSES.CANCELLED]: {
-    icon: Cancel01Icon,
+    icon: "cancelled",
     color: "var(--status-cancelled)",
     background: "var(--status-cancelled-bg)",
   },
 } satisfies Record<
   RequestStatus,
   {
-    icon: typeof File01Icon;
+    icon: AppIconName;
     color: string;
     background: string;
   }
@@ -61,7 +54,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
         backgroundColor: config.background,
       }}
     >
-      <HugeiconsIcon icon={config.icon} size={14} aria-hidden="true" />
+      <AppIcon name={config.icon} size={14} strokeWidth={1.75} />
       {status}
     </span>
   );

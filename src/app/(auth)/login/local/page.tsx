@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { LaptopIcon, ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { AppIcon } from "@/components/icons";
+import { BrandLockup } from "@/components/brand";
 import { getWorkspaceConfig } from "@/config/workspace.config";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
@@ -34,7 +36,7 @@ async function LocalLoginContent() {
       <CardHeader className="space-y-3 text-center">
         <div className="mx-auto flex items-center gap-2">
           <Badge variant="secondary" className="gap-1.5 px-2.5 py-1">
-            <HugeiconsIcon icon={LaptopIcon} size={13} aria-hidden="true" />
+            <AppIcon name="localWorkspace" size={14} />
             Local Workspace
           </Badge>
         </div>
@@ -89,9 +91,9 @@ export default function LocalLoginPage() {
         className="flex min-h-dvh flex-col justify-between p-4 sm:p-8"
       >
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm font-semibold tracking-tight lg:hidden">
-            {appConfig.name}
-          </span>
+          <div className="lg:hidden">
+            <BrandLockup size="sm" />
+          </div>
           <div className="ml-auto">
             <ThemeSwitcher />
           </div>

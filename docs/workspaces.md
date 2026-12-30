@@ -30,7 +30,10 @@ RequestFlow supports two concurrent, strictly isolated workspaces powered by the
 - `/login/local` — Demo Creator & Reviewer sign-in only (no Google controls).
 - `/login` — Compatibility redirect to `/dashboard` (if authenticated), preferred login page, or `/workspace`.
 - `/auth/callback` — Always binds OAuth callback to Cloud Workspace (`cloudPrisma`).
-- `/dashboard` — Workspace-aware protected dashboard displaying `WorkspaceSwitcher`, auth source, DB label, role badge, and capabilities.
+- `/dashboard` — Workspace-aware protected dashboard inside the authenticated `AppShell`, with `WorkspaceSwitcher` integrated into the desktop sidebar (expanded and collapsed) and mobile drawer footer.
+- `/requests`, `/requests/new`, `/requests/[id]` — Creator workspace route foundations protected by `src/proxy.ts`, `ProtectedLayout`, and server-side RBAC/ownership checks.
+- `/review`, `/review/[id]` — Reviewer workspace route foundations protected by `src/proxy.ts`, `ProtectedLayout`, and server-side RBAC/visibility checks.
+- `/activity`, `/settings` — Shared workspace views scoped strictly to the active workspace context.
 
 ## APIs
 

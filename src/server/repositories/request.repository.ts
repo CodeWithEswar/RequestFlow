@@ -29,6 +29,11 @@ export interface RequestListFilters {
   visibilityWhere?: Prisma.RequestWhereInput;
 }
 
+export interface RequestSortOptions {
+  sortBy?: "createdAt" | "updatedAt" | "title";
+  sortOrder?: "asc" | "desc";
+}
+
 export interface ConditionalStatusUpdateInput {
   id: string;
   expectedStatus: RequestStatus;
@@ -38,6 +43,13 @@ export interface ConditionalStatusUpdateInput {
 export interface ConditionalStatusUpdateResult {
   updated: boolean;
   count: number;
+}
+
+export interface ConditionalDraftUpdateInput {
+  id: string;
+  ownerId: string;
+  title: string;
+  description: string;
 }
 
 export type RequestWithHistory = PrismaRequest & {
@@ -162,10 +174,26 @@ export async function findRequestsByStatus(
   return listRequests({ status }, options, client);
 }
 
+function buildRequestOrderBy(
+  sort?: RequestSortOptions
+): Prisma.RequestOrderByWithRelationInput[] {
+  const field = sort?.sortBy ?? "createdAt";
+  const order = sort?.sortOrder ?? "desc";
+
+  if (field === "title") {
+    return [{ title: order }, { id: order }];
+  }
+  if (field === "updatedAt") {
+    return [{ updatedAt: order }, { id: order }];
+  }
+  return [{ createdAt: order }, { id: order }];
+}
+
 export async function listRequests(
   filters: RequestListFilters = {},
   options: PaginationOptions = {},
-  client: DbClient = prisma
+  client: DbClient = prisma,
+  sort?: RequestSortOptions
 ): Promise<PaginatedResult<PrismaRequest>> {
   const where = buildRequestWhere(filters);
   const { page, limit, skip, take } = resolvePagination(options);
@@ -173,7 +201,7 @@ export async function listRequests(
   const [items, total] = await Promise.all([
     client.request.findMany({
       where,
-      orderBy: DEFAULT_REQUEST_ORDER,
+      orderBy: sort ? buildRequestOrderBy(sort) : DEFAULT_REQUEST_ORDER,
       skip,
       take,
     }),
@@ -244,6 +272,37 @@ export async function conditionalUpdateRequestStatus(
       },
       data: {
         status: input.newStatus,
+      },
+    });
+
+    return {
+      updated: result.count === 1,
+      count: result.count,
+    };
+  } catch (error) {
+    throw translateDatabaseError(error);
+  }
+}
+
+/**
+ * Atomically updates a request's title and description ONLY when it still
+ * belongs to `ownerId` and remains in `Draft` status. Prevents a stale edit
+ * from overwriting a concurrent submission or cancellation.
+ */
+export async function conditionalUpdateDraftRequest(
+  input: ConditionalDraftUpdateInput,
+  client: DbClient = prisma
+): Promise<ConditionalStatusUpdateResult> {
+  try {
+    const result = await client.request.updateMany({
+      where: {
+        id: input.id,
+        createdBy: input.ownerId,
+        status: RequestStatus.Draft,
+      },
+      data: {
+        title: input.title,
+        description: input.description,
       },
     });
 

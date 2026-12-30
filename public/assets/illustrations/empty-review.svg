@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" role="img" aria-labelledby="ill-empty-rev">
+  <title id="ill-empty-rev">Review queue clear illustration</title>
+  <path d="M22 48h20l6 9h24l6-9h20" stroke="#71717a" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22" y="22" width="76" height="48" rx="10" stroke="#71717a" stroke-opacity="0.45" stroke-width="1.5" fill="#71717a" fill-opacity="0.06"/>
+  <circle cx="60" cy="36" r="11" fill="#16a34a" fill-opacity="0.14" stroke="#16a34a" stroke-opacity="0.5" stroke-width="1.4"/>
+  <path d="M55 36.2l3.4 3.4 6.6-6.8" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

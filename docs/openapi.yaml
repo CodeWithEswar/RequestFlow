@@ -1,0 +1,199 @@
+openapi: 3.1.0
+info:
+  title: RequestFlow REST API
+  version: 0.7.0
+  description: Role-based request management API supporting isolated Cloud and Local workspaces.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local loopback server
+paths:
+  /api/health:
+    get:
+      summary: Application health check
+      responses:
+        "200":
+          description: Healthy
+  /api/workspace:
+    get:
+      summary: Get workspace availability and preference
+      responses:
+        "200":
+          description: Workspace status
+    post:
+      summary: Select workspace preference cookie
+      responses:
+        "200":
+          description: Selected
+        "403":
+          description: Unavailable workspace or invalid origin
+  /api/workspace/switch:
+    post:
+      summary: Sign out current session and switch workspace preference
+      responses:
+        "200":
+          description: Switched
+  /api/auth/me:
+    get:
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Authenticated user
+        "401":
+          description: Unauthenticated
+  /api/auth/demo:
+    post:
+      summary: Local demonstration sign-in
+      responses:
+        "200":
+          description: Session created (HttpOnly cookie)
+        "403":
+          description: Disabled in hosted or Cloud mode
+  /api/auth/logout:
+    post:
+      summary: Sign out current session
+      responses:
+        "200":
+          description: Signed out
+  /api/requests:
+    get:
+      summary: List authorized requests with search, filter, sort, and pagination
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: status
+          schema: { type: string, enum: [Draft, Submitted, Approved, Rejected, Cancelled] }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [createdAt, updatedAt, title], default: createdAt }
+        - in: query
+          name: sortOrder
+          schema: { type: string, enum: [asc, desc], default: desc }
+      responses:
+        "200":
+          description: Paginated request list
+        "401":
+          description: Unauthenticated
+    post:
+      summary: Create a Draft request (Creator only)
+      responses:
+        "201":
+          description: Created (Location header set)
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Forbidden
+        "415":
+          description: Unsupported media type
+  /api/requests/{id}:
+    get:
+      summary: Get request details and eligible actions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Request detail
+        "404":
+          description: Not found or hidden
+  /api/requests/{id}/submit:
+    post:
+      summary: Submit owned Draft request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Transitioned to Submitted }
+        "403": { description: Forbidden }
+        "404": { description: Not found or hidden }
+        "409": { description: Invalid transition or conflict }
+  /api/requests/{id}/approve:
+    post:
+      summary: Approve Submitted request (Reviewer only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Transitioned to Approved }
+        "403": { description: Forbidden }
+        "404": { description: Not found or hidden }
+        "409": { description: Invalid transition or conflict }
+  /api/requests/{id}/reject:
+    post:
+      summary: Reject Submitted request (Reviewer only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Transitioned to Rejected }
+        "403": { description: Forbidden }
+        "404": { description: Not found or hidden }
+        "409": { description: Invalid transition or conflict }
+  /api/requests/{id}/cancel:
+    post:
+      summary: Cancel owned Draft or Submitted request (Creator only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Transitioned to Cancelled }
+        "403": { description: Forbidden }
+        "404": { description: Not found or hidden }
+        "409": { description: Invalid transition or conflict }
+  /api/requests/{id}/history:
+    get:
+      summary: Get chronological workflow history
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Workflow event history }
+        "404": { description: Not found or hidden }
+  /api/requests/{id}/actions:
+    get:
+      summary: Get currently eligible actions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Action eligibility list }
+        "404": { description: Not found or hidden }
+  /api/dashboard/summary:
+    get:
+      summary: Role-aware request counts
+      responses:
+        "200": { description: Summary metrics }
+        "401": { description: Unauthenticated }
+  /api/dashboard/activity:
+    get:
+      summary: Recent authorized workflow activity
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200": { description: Activity list }
+        "401": { description: Unauthenticated }

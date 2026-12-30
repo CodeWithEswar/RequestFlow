@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  CloudIcon,
-  LaptopIcon,
   ArrowRight01Icon,
   CheckmarkCircle02Icon,
   AlertCircleIcon,
 } from "@hugeicons/core-free-icons";
+import { AppIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +21,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { designConfig } from "@/config/design.config";
+import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 import { useSelectWorkspace } from "@/features/workspace/hooks/use-workspace";
 import type {
   WorkspaceAvailability,
@@ -36,26 +37,28 @@ const WORKSPACE_CARDS = [
   {
     type: "cloud" as const,
     title: "Cloud Workspace",
-    description: "Your authenticated workspace.",
+    description: "Authenticated workspace powered by Google sign-in.",
     actionLabel: "Continue with Cloud",
-    icon: CloudIcon,
+    icon: "cloudWorkspace" as const,
+    illustration: ILLUSTRATION_ASSETS.cloudWorkspace,
     features: [
       "Google sign-in via Supabase Auth",
       "Personal authenticated account",
-      "Persistent server-side request data",
+      "Persistent server-side SQLite request data",
       "Secure account sessions & server roles",
     ],
   },
   {
     type: "local" as const,
     title: "Local Workspace",
-    description: "Explore without an account.",
+    description: "Explore RequestFlow safely without a Google account.",
     actionLabel: "Continue with Local",
-    icon: LaptopIcon,
+    icon: "localWorkspace" as const,
+    illustration: ILLUSTRATION_ASSETS.localWorkspace,
     features: [
       "No Google account required",
       "Demo Creator and Reviewer identities",
-      "Isolated demonstration database",
+      "Isolated local SQLite demo database",
       "Local evaluation support",
     ],
   },
@@ -101,9 +104,9 @@ export function WorkspaceSelector({
                 <div className="flex items-start justify-between gap-3">
                   <div
                     aria-hidden="true"
-                    className="flex size-12 shrink-0 items-center justify-center rounded-xl border bg-muted"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-muted text-foreground"
                   >
-                    <HugeiconsIcon icon={card.icon} size={22} />
+                    <AppIcon name={card.icon} size={20} />
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {isPreferred && status.enabled && (
@@ -113,6 +116,18 @@ export function WorkspaceSelector({
                       <Badge variant="outline">Unavailable</Badge>
                     )}
                   </div>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border bg-muted/30 px-4 py-3">
+                  <Image
+                    src={card.illustration}
+                    alt=""
+                    aria-hidden="true"
+                    width={180}
+                    height={96}
+                    unoptimized
+                    className="mx-auto h-20 w-auto select-none"
+                  />
                 </div>
 
                 <div className="space-y-1.5">

@@ -23,14 +23,19 @@ RequestFlow uses a consistent, accessible and responsive interface designed for 
 
 ## Component Architecture
 
+- `components/brand`: Original SVG brand marks, lockups, wordmarks, and loading indicator.
+- `components/icons`: Typed custom domain SVG icon registry (`AppIcon`, `APP_ICON_PATHS`).
 - `components/ui`: Base UI primitives.
 - `components/shared`: Reusable application components.
 - `components/layout`: Responsive layout primitives.
+- `components/shell`: Authenticated application shell (`AppShell`, `AppSidebar`, `AppHeader`, `AppBreadcrumbs`, `MobileNavigation`, `ProfileMenu`, `CommandSearch`, `ShellSkeleton`).
 - `components/forms`: Reusable form controls.
 - `components/workflow`: Workflow visualization.
 - `features`: Feature-specific functionality.
 
 Generic UI components must not import feature-specific business logic or database modules.
+
+See [docs/brand-guidelines.md](brand-guidelines.md), [docs/icon-system.md](icon-system.md), and [docs/application-shell.md](application-shell.md).
 
 ## Responsive Design
 

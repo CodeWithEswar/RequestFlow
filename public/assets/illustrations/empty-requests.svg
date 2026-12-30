@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" fill="none" role="img" aria-labelledby="ill-empty-req">
+  <title id="ill-empty-req">No requests illustration</title>
+  <rect x="28" y="14" width="64" height="62" rx="10" stroke="#71717a" stroke-opacity="0.45" stroke-width="1.5" fill="#71717a" fill-opacity="0.06"/>
+  <rect x="40" y="28" width="28" height="5" rx="2.5" fill="#71717a" fill-opacity="0.4"/>
+  <rect x="40" y="40" width="40" height="4" rx="2" fill="#71717a" fill-opacity="0.22"/>
+  <rect x="40" y="50" width="32" height="4" rx="2" fill="#71717a" fill-opacity="0.22"/>
+  <circle cx="88" cy="20" r="11" fill="#18181b" stroke="#71717a" stroke-opacity="0.4" stroke-width="1.2"/>
+  <path d="M88 15.5v9M83.5 20h9" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

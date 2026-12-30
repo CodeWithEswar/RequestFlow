@@ -23,3 +23,10 @@ export const createRequestSchema = z
   .strict();
 
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
+
+/**
+ * Strict draft-update schema: allows editing only title and description.
+ * Rejects status, createdBy, id, role, or any unexpected properties.
+ */
+export const updateRequestSchema = createRequestSchema;
+export type UpdateRequestInput = z.infer<typeof updateRequestSchema>;

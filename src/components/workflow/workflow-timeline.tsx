@@ -1,9 +1,19 @@
+import { AppIcon, type AppIconName } from "@/components/icons";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { REQUEST_STATUSES, type RequestStatus } from "@/constants/request-status";
 import type { WorkflowEvent } from "@/types/workflow";
 
 interface WorkflowTimelineProps {
   events: WorkflowEvent[];
 }
+
+const EVENT_ICONS: Record<RequestStatus, AppIconName> = {
+  [REQUEST_STATUSES.DRAFT]: "drafts",
+  [REQUEST_STATUSES.SUBMITTED]: "submitted",
+  [REQUEST_STATUSES.APPROVED]: "approved",
+  [REQUEST_STATUSES.REJECTED]: "rejected",
+  [REQUEST_STATUSES.CANCELLED]: "cancelled",
+};
 
 function formatTimestamp(value: string) {
   const date = new Date(value);
@@ -13,11 +23,10 @@ function formatTimestamp(value: string) {
   }
 
   return (
-    new Intl.DateTimeFormat("en-IN", {
+    new Intl.DateTimeFormat("en-US", {
       dateStyle: "medium",
       timeStyle: "short",
-      timeZone: "UTC",
-    }).format(date) + " UTC"
+    }).format(date)
   );
 }
 
@@ -41,38 +50,44 @@ export function WorkflowTimeline({ events }: WorkflowTimelineProps) {
   return (
     <ol aria-label="Request activity history" className="space-y-6">
       {sortedEvents.map((event, index) => (
-        <li key={event.id} className="relative flex gap-4">
+        <li key={event.id} className="relative flex gap-3.5">
           {index < sortedEvents.length - 1 && (
             <div
               aria-hidden="true"
-              className="absolute bottom-[-24px] left-[7px] top-4 w-px bg-border"
+              className="absolute bottom-[-24px] left-[15px] top-8 w-px bg-border"
             />
           )}
 
           <div
             aria-hidden="true"
-            className="relative z-10 mt-1 size-4 shrink-0 rounded-full border-4 border-background bg-primary ring-1 ring-border"
-          />
+            className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
+          >
+            <AppIcon name={EVENT_ICONS[event.toStatus]} size={15} />
+          </div>
 
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
             <div className="flex flex-wrap items-center gap-2">
               {event.fromStatus && (
                 <>
                   <StatusBadge status={event.fromStatus} />
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true" className="text-muted-foreground">
+                    →
+                  </span>
                 </>
               )}
               <StatusBadge status={event.toStatus} />
             </div>
 
-            <p className="break-all text-sm text-muted-foreground">
+            <p className="break-words text-sm text-muted-foreground">
               {event.fromStatus ? "Updated" : "Created"} by{" "}
-              {event.actorName ?? event.actorId}
+              <span className="font-medium text-foreground">
+                {event.actorName ?? event.actorId}
+              </span>
             </p>
 
             <time
               dateTime={event.occurredAt}
-              className="block text-xs text-muted-foreground"
+              className="block font-mono text-xs text-muted-foreground"
             >
               {formatTimestamp(event.occurredAt)}
             </time>

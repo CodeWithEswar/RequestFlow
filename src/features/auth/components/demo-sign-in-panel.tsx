@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  File01Icon,
-  UserCheck01Icon,
-  ArrowRight01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { AppIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDemoSignIn } from "@/features/auth/hooks/use-auth";
@@ -18,7 +15,7 @@ const demoCards = [
     name: "Demo Creator",
     email: "creator@example.com",
     description: "Create draft requests, submit them for review, and cancel pending items.",
-    icon: File01Icon,
+    icon: "creator" as const,
   },
   {
     account: "reviewer" as const,
@@ -26,7 +23,7 @@ const demoCards = [
     name: "Demo Reviewer",
     email: "reviewer@example.com",
     description: "Review submitted requests and approve or reject them with audit history.",
-    icon: UserCheck01Icon,
+    icon: "reviewer" as const,
   },
 ] as const;
 
@@ -65,9 +62,9 @@ export function DemoSignInPanel() {
               <div className="flex items-start gap-3">
                 <div
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
                 >
-                  <HugeiconsIcon icon={card.icon} size={18} />
+                  <AppIcon name={card.icon} size={20} />
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">

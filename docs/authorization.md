@@ -84,3 +84,4 @@ Repositories (`request.repository.ts`, `workflow-event.repository.ts`) accept tr
 - Terminal-state cancellation eligibility (`Rejected → Cancelled`) belongs to **Phase 06** alongside the centralized status transition engine.
 - Production request mutation APIs belong to **Phase 07**.
 - Centralized workflow transition validation and lifecycle services are implemented in [docs/workflow-engine.md](workflow-engine.md).
+- Role-based navigation registry and protected route guard map are documented in [docs/navigation.md](navigation.md).

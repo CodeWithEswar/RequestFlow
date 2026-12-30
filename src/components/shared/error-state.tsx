@@ -1,8 +1,8 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import { AlertCircleIcon } from "@hugeicons/core-free-icons";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 
 interface ErrorStateProps {
   title?: string;
@@ -18,15 +18,17 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex min-h-64 flex-col items-center justify-center rounded-xl border px-6 py-12 text-center"
+      className="flex min-h-60 flex-col items-center justify-center rounded-xl border px-6 py-10 text-center"
     >
-      <div className="mb-4 rounded-xl bg-destructive/10 p-3 text-destructive">
-        <HugeiconsIcon
-          icon={AlertCircleIcon}
-          size={28}
-          aria-hidden="true"
-        />
-      </div>
+      <Image
+        src={ILLUSTRATION_ASSETS.connectionError}
+        alt=""
+        aria-hidden="true"
+        width={120}
+        height={88}
+        unoptimized
+        className="mb-3 h-20 w-auto select-none"
+      />
 
       <h3 className="font-semibold">{title}</h3>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">

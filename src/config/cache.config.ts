@@ -61,6 +61,10 @@ export const CACHE_POLICIES = {
     staleTime: 0,
     gcTime: 5 * MINUTE,
   },
+  publicStatus: {
+    staleTime: 45 * SECOND,
+    gcTime: 10 * MINUTE,
+  },
 } as const;
 
 export const DEFAULT_QUERY_CACHE = {

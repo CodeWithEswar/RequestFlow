@@ -41,6 +41,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <footer>
         <div className="rf-auth-bar">
           <span><Suspense fallback="© RequestFlow"><Copyright /></Suspense></span>
+          <Link href="/status">Status</Link>
           <a href={repository}>GitHub</a>
           <a href={docs}>Documentation</a>
         </div>

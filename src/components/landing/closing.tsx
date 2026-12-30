@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUp02Icon, GithubIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -66,6 +67,7 @@ export function Footer() {
           <h3>Product</h3>
           <a href="#features">Features</a><a href="#workflow">Workflow</a>
           <a href="#workspaces">Workspaces</a><a href="#gallery">Product tour</a>
+          <Link href="/status">System status</Link>
         </div>
         <div>
           <h3>Developer</h3>
@@ -75,6 +77,16 @@ export function Footer() {
       </div>
       <div className="mt-10 flex flex-wrap items-center gap-4 border-t pt-5 text-xs text-muted-foreground">
         <span className="mr-auto">© <Suspense><Year /></Suspense> RequestFlow</span>
+        <Link
+          href="/status"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <span
+            className="size-1.5 rounded-full bg-[var(--status-approved)]"
+            aria-hidden="true"
+          />
+          System status
+        </Link>
         <a href="#top" className="flex items-center gap-1">Back to top <HugeiconsIcon icon={ArrowUp02Icon} size={14} aria-hidden /></a>
         <ThemeSwitcher />
       </div>

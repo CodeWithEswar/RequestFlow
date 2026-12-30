@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockQueryRaw = vi.fn();
+const mockExecuteRaw = vi.fn();
 
 vi.mock("@/server/database/cloud-prisma", () => ({
   getCloudPrisma: () => ({
     $queryRaw: mockQueryRaw,
+    $executeRaw: mockExecuteRaw,
   }),
 }));
 
@@ -81,6 +83,7 @@ describe("POST /api/internal/heartbeat", () => {
         ping_count: BigInt(4),
       },
     ]);
+    mockExecuteRaw.mockResolvedValue(1);
 
     const response = await POST(
       new Request("http://localhost:3000/api/internal/heartbeat", {
@@ -99,13 +102,15 @@ describe("POST /api/internal/heartbeat", () => {
       data: { id: string; status: string; source: string; lastPingAt: string; pingCount: string };
     };
     expect(json.success).toBe(true);
-    expect(json.data).toEqual({
+    expect(json.data).toMatchObject({
       id: "primary",
       status: "ok",
       source: "cloudflare-cron",
       lastPingAt: "2026-12-30T10:00:00.000Z",
       pingCount: "4",
     });
+    expect(typeof (json.data as { latencyMs?: number }).latencyMs).toBe("number");
     expect(mockQueryRaw).toHaveBeenCalledTimes(1);
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(4);
   });
 });

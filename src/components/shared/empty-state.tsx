@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
-import { ILLUSTRATION_ASSETS } from "@/lib/assets";
+import { EmptyStateArt, type EmptyStateArtwork } from "./empty-state-art";
 
 interface EmptyStateProps {
   title: string;
   description: string;
   icon?: ReactNode;
-  illustration?: string;
+  artwork?: EmptyStateArtwork;
   action?: ReactNode;
 }
 
@@ -14,7 +13,7 @@ export function EmptyState({
   title,
   description,
   icon,
-  illustration = ILLUSTRATION_ASSETS.emptyRequests,
+  artwork = "requests",
   action,
 }: EmptyStateProps) {
   return (
@@ -27,15 +26,7 @@ export function EmptyState({
           {icon}
         </div>
       ) : (
-        <Image
-          src={illustration}
-          alt=""
-          aria-hidden="true"
-          width={120}
-          height={88}
-          unoptimized
-          className="mb-3 h-20 w-auto select-none"
-        />
+        <EmptyStateArt key={`${artwork}:${title}`} artwork={artwork} />
       )}
 
       <h3 className="text-base font-semibold">{title}</h3>

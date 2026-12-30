@@ -347,6 +347,36 @@ describe("REST API integration, security, concurrency, and workspace isolation",
     ).toBe(409);
   });
 
+  it("filters activity before pagination and handles events with identical timestamps", async () => {
+    mockRequireWorkspaceContext.mockResolvedValue(localCreator);
+    const read = async (query: string) =>
+      activityRoute(new Request(`${ORIGIN}/api/dashboard/activity?${query}`));
+    const timestamp = new Date("2026-01-03T12:30:00.000Z");
+    for (const title of ["Hardware A", "Hardware B", "Travel"]) {
+      const result = await createRequestRoute(
+        makeJsonPost(`${ORIGIN}/api/requests`, { title, description: "New equipment request" })
+      );
+      expect(result.status).toBe(201);
+    }
+    await localDb.prisma.workflowEvent.updateMany({ data: { occurredAt: timestamp } });
+    const query = "limit=1&search=hardware&status=Draft&since=2026-01-03T00:00:00.000Z";
+    const first = (await (await read(query)).json()).data;
+    expect(first.hasMore).toBe(true);
+    expect(first.items).toHaveLength(1);
+    const cursor = new URLSearchParams({
+      before: first.items[0].occurredAt, beforeId: first.items[0].id,
+    });
+    const second = (await (await read(`${query}&${cursor}`)).json()).data;
+    expect(second.hasMore).toBe(false);
+    expect([first.items[0].requestTitle, second.items[0].requestTitle].sort())
+      .toEqual(["Hardware A", "Hardware B"]);
+    expect((await (await read("search=demo+creator")).json()).data.items).toHaveLength(3);
+    expect((await (await read("status=Approved")).json()).data.items).toHaveLength(0);
+    expect((await (await read("since=2026-01-04T00:00:00.000Z")).json()).data.items).toHaveLength(0);
+    expect((await read("beforeId=invalid")).status).toBe(400);
+    expect((await read("status=unknown")).status).toBe(400);
+  });
+
   it("supports search, filter, sort, pagination, dashboard summaries/activity, and workspace isolation", async () => {
     // Seed empty dashboard check
     mockRequireWorkspaceContext.mockResolvedValueOnce(creatorA);

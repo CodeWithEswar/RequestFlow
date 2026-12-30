@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -6,6 +7,10 @@ import { PageContainer } from "@/components/layout";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewRequestPageClient } from "@/features/requests/components/new-request-page-client";
+
+export const metadata: Metadata = {
+  title: "New request",
+};
 
 async function NewRequestContent() {
   const context = await resolveWorkspaceContext();
@@ -33,7 +38,7 @@ export default function NewRequestPage() {
   return (
     <Suspense
       fallback={
-        <PageContainer size="compact" className="space-y-6">
+        <PageContainer className="space-y-6">
           <Skeleton className="h-12 w-56 motion-reduce:animate-none" />
           <Skeleton className="h-80 w-full rounded-xl motion-reduce:animate-none" />
         </PageContainer>

@@ -3,15 +3,14 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { AppIcon } from "@/components/icons";
 import { PageContainer } from "@/components/layout";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { WorkflowActionConfirmDialog } from "@/components/workflow/workflow-action-confirm-dialog";
-import { RequestStatusTabs } from "@/features/requests/components/request-status-tabs";
+import { RequestPagination } from "@/features/requests/components/request-pagination";
 import { RequestToolbar } from "@/features/requests/components/request-toolbar";
 import { RequestTable } from "@/features/requests/components/request-table";
 import { RequestGrid } from "@/features/requests/components/request-grid";
@@ -115,16 +114,13 @@ export function CreatorWorkspace() {
   const submitMutation = useSubmitRequest();
   const cancelMutation = useCancelRequest();
 
-  function updateParams(
-    updates: Record<string, string | null>,
-    options?: { resetPage?: boolean }
-  ) {
+  function updateParams(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(updates)) {
       if (value === null || value === "") params.delete(key);
       else params.set(key, value);
     }
-    if (options?.resetPage !== false && !("page" in updates)) {
+    if (!("page" in updates)) {
       params.delete("page");
     }
     const qs = params.toString();
@@ -178,18 +174,24 @@ export function CreatorWorkspace() {
   const data = requestsQuery.data;
   const items = data?.items ?? [];
   const pagination = data?.pagination;
-  const hasActiveFilters = Boolean(status || urlSearch);
+  const metrics = [
+    { label: "Total requests", short: "Total", count: creatorSummary?.total },
+    { label: "Drafts", count: creatorSummary?.byStatus.Draft },
+    { label: "Awaiting review", short: "In review", count: creatorSummary?.byStatus.Submitted },
+    { label: "Approved", count: creatorSummary?.byStatus.Approved },
+  ];
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="@container space-y-4 py-4 sm:space-y-5 sm:py-6 lg:py-8">
       <PageHeader
+        compactMobile
         icon={<AppIcon name="requests" size={18} />}
         title="My requests"
-        description="Create, manage, submit, and track your approval requests."
+        description="Track your requests from draft to decision."
         actions={
           <Button
             type="button"
-            className="min-h-11 gap-2 sm:min-h-9"
+            className="h-10 rounded-lg px-2.5 text-[13px] sm:h-9 sm:px-3 sm:text-sm"
             onClick={() => setCreateOpen(true)}
           >
             <AppIcon name="createRequest" size={16} />
@@ -198,49 +200,30 @@ export function CreatorWorkspace() {
         }
       />
 
-      {/* Compact Creator summary strip reusing shared dashboard summary */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Total requests</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {creatorSummary ? creatorSummary.total : "—"}
-          </p>
-        </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Drafts</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {creatorSummary
-              ? creatorSummary.byStatus[REQUEST_STATUSES.DRAFT]
-              : "—"}
-          </p>
-        </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Awaiting review</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {creatorSummary
-              ? creatorSummary.byStatus[REQUEST_STATUSES.SUBMITTED]
-              : "—"}
-          </p>
-        </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="text-xs text-muted-foreground">Approved</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {creatorSummary
-              ? creatorSummary.byStatus[REQUEST_STATUSES.APPROVED]
-              : "—"}
-          </p>
-        </div>
-      </div>
-
-      <RequestStatusTabs
-        activeStatus={status}
-        summary={creatorSummary}
-        onStatusChange={(nextStatus) =>
-          updateParams({ status: nextStatus })
-        }
-      />
+      <Card size="sm" className="rounded-xl py-3 sm:py-4">
+        <dl className="grid grid-cols-4 divide-x">
+          {metrics.map(({ label, short, count }) => (
+            <div key={label} className="flex min-w-0 flex-col-reverse items-center gap-0.5 sm:gap-1">
+              <dt className="text-[11px] font-medium text-muted-foreground min-[360px]:text-xs sm:text-sm">
+                {short ? (
+                  <>
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </>
+                ) : label}
+              </dt>
+              <dd className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+                {count ?? "—"}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
       <RequestToolbar
+        activeStatus={status}
+        summary={creatorSummary}
+        onStatusChange={(nextStatus) => updateParams({ status: nextStatus })}
         searchInput={searchInput}
         onSearchChange={setSearchInput}
         sortBy={sortBy}
@@ -248,17 +231,13 @@ export function CreatorWorkspace() {
         onSortChange={(nextSortBy, nextSortOrder) =>
           updateParams({ sortBy: nextSortBy, sortOrder: nextSortOrder })
         }
-        pageSize={pageSize}
-        onPageSizeChange={(nextSize) =>
-          updateParams({ pageSize: String(nextSize) })
-        }
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         isFetching={requestsQuery.isFetching}
         onRefresh={() => {
           void Promise.all([requestsQuery.refetch(), summaryQuery.refetch()]);
         }}
-        hasActiveFilters={hasActiveFilters}
+        hasActiveFilters={Boolean(status || urlSearch)}
         onClearFilters={clearFilters}
       />
 
@@ -303,60 +282,13 @@ export function CreatorWorkspace() {
         />
       )}
 
-      {/* Server-side pagination footer */}
       {pagination && pagination.total > 0 && (
-        <div className="flex flex-col items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground sm:flex-row">
-          <p>
-            Showing <span className="font-mono font-medium text-foreground">{items.length}</span>{" "}
-            of <span className="font-mono font-medium text-foreground">{pagination.total}</span>{" "}
-            request{pagination.total === 1 ? "" : "s"} · Page{" "}
-            <span className="font-mono font-medium text-foreground">{pagination.page}</span> of{" "}
-            <span className="font-mono font-medium text-foreground">{Math.max(1, pagination.totalPages)}</span>
-          </p>
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!pagination.hasPreviousPage || requestsQuery.isFetching}
-              onClick={() =>
-                updateParams(
-                  { page: String(Math.max(1, pagination.page - 1)) },
-                  { resetPage: false }
-                )
-              }
-              className="gap-1.5"
-            >
-              <HugeiconsIcon
-                icon={ArrowLeft01Icon}
-                size={14}
-                aria-hidden="true"
-              />
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!pagination.hasNextPage || requestsQuery.isFetching}
-              onClick={() =>
-                updateParams(
-                  { page: String(pagination.page + 1) },
-                  { resetPage: false }
-                )
-              }
-              className="gap-1.5"
-            >
-              Next
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={14}
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
-        </div>
+        <RequestPagination
+          pagination={pagination}
+          isFetching={requestsQuery.isFetching}
+          onPageChange={(next) => updateParams({ page: String(next) })}
+          onPageSizeChange={(size) => updateParams({ pageSize: String(size) })}
+        />
       )}
 
       <CreateRequestDrawer

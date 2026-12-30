@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { RefreshIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -113,79 +113,69 @@ export function SystemStatusPanel() {
     : [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {snapshot
-            ? `Last checked ${new Date(snapshot.checkedAt).toLocaleTimeString()}`
-            : isLoading
-              ? "Running live connectivity checks..."
-              : "Diagnostics unavailable"}
-        </p>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight">System status</h2>
+          <p role="status" className="mt-0.5 text-xs text-muted-foreground">
+            {isFetching
+              ? "Checking connections…"
+              : snapshot
+                ? `Checked at ${new Date(snapshot.checkedAt).toLocaleTimeString([], {
+                    hour: "numeric", minute: "2-digit",
+                  })}`
+                : "Diagnostics unavailable"}
+          </p>
+        </div>
         <Button
-          type="button"
           variant="outline"
-          size="sm"
+          aria-label="Re-check system status"
           onClick={() => void refetch()}
           disabled={isFetching}
-          className="gap-1.5"
+          className="rounded-lg px-2.5 text-xs"
         >
           <HugeiconsIcon
             icon={RefreshIcon}
-            size={14}
-            className={cn(
-              isFetching && "animate-spin motion-reduce:animate-none"
-            )}
+            className={cn(isFetching && "motion-safe:animate-spin")}
             aria-hidden="true"
           />
           Re-check
         </Button>
       </div>
-
       {isError && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"
-        >
+        <p role="alert" className="rounded-lg bg-destructive/5 p-3 text-xs text-destructive">
           Unable to retrieve system diagnostics right now.
         </p>
       )}
-
-      <ul className="divide-y rounded-lg border bg-card">
+      <ul className="divide-y border-t">
         {isLoading && !snapshot
           ? PLACEHOLDER_LABELS.map((label) => (
-              <li
-                key={label}
-                className="flex items-center justify-between gap-3 px-4 py-3"
-              >
-                <span className="text-sm font-medium">{label}</span>
-                <Badge
-                  variant="outline"
-                  className={STATE_META.checking.badgeClass}
-                >
-                  Checking
-                </Badge>
+              <li key={label} className="flex min-h-11 items-center justify-between gap-2 text-[13px]">
+                {label}
+                <Badge variant="outline" className={STATE_META.checking.badgeClass}>Checking</Badge>
               </li>
             ))
           : rows.map((row) => {
               const meta = STATE_META[row.state];
               return (
-                <li
-                  key={row.label}
-                  className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{row.label}</p>
-                    <p className="text-xs text-muted-foreground">
+                <li key={row.label}>
+                  <details className="group/diagnostic">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm py-1.5 text-[13px] hover:text-muted-foreground [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 flex-1 leading-snug">{row.label}</span>
+                      <Badge variant="outline" className={cn("px-1.5 text-[11px]", meta.badgeClass)}>
+                        {meta.label}
+                      </Badge>
+                      <HugeiconsIcon
+                        icon={ArrowDown01Icon}
+                        size={14}
+                        aria-hidden="true"
+                        className="shrink-0 text-muted-foreground transition-transform group-open/diagnostic:rotate-180"
+                      />
+                    </summary>
+                    <p className="pb-3 text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
                       {row.message}
                     </p>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={cn("w-fit shrink-0", meta.badgeClass)}
-                  >
-                    {meta.label}
-                  </Badge>
+                  </details>
                 </li>
               );
             })}

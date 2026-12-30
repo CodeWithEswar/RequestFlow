@@ -7,6 +7,7 @@ export interface ReviewQueueItem {
   title: string;
   status: RequestStatus;
   creatorName: string;
+  creatorAvatarUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   submittedAt: string;
@@ -14,6 +15,7 @@ export interface ReviewQueueItem {
   waitingMs: number | null;
   decidedAt: string | null;
   decidedByName: string | null;
+  decidedByAvatarUrl?: string | null;
   processingTimeMs: number | null;
 }
 
@@ -30,11 +32,13 @@ export interface DecisionHistoryItem {
   requestTitle: string;
   requestStatus: RequestStatus;
   creatorName: string;
+  creatorAvatarUrl?: string | null;
   decision: "Approved" | "Rejected";
   actor: {
     id: string;
     name: string;
     role: UserRole;
+    avatarUrl?: string | null;
   };
   occurredAt: string;
   processingTimeMs: number | null;

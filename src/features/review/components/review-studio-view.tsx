@@ -34,7 +34,8 @@ import {
 } from "@/features/requests/hooks/use-requests";
 import { useReviewQueue } from "@/features/review/hooks/use-review";
 import { formatDuration } from "@/features/dashboard/utils/analytics-calculations";
-import { getInitials } from "@/lib/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { CreatorProfileDialog } from "@/features/review/components/creator-profile-dialog";
 import { isApiClientError } from "@/lib/api/api-error";
 import { REQUEST_STATUSES } from "@/constants/request-status";
 import {
@@ -70,6 +71,7 @@ export function ReviewStudioView({ requestId }: ReviewStudioViewProps) {
   const rejectMutation = useRejectRequest();
 
   const [copied, setCopied] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<WorkflowAction | null>(
     null
   );
@@ -180,6 +182,7 @@ export function ReviewStudioView({ requestId }: ReviewStudioViewProps) {
     toStatus: event.toStatus,
     actorId: event.actor.id,
     actorName: event.actor.name,
+    actorAvatarUrl: event.actor.avatarUrl ?? null,
     occurredAt: event.occurredAt,
   }));
 
@@ -432,84 +435,130 @@ export function ReviewStudioView({ requestId }: ReviewStudioViewProps) {
             </CardContent>
           </Card>
 
-          {/* Creator card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Creator</CardTitle>
+          {/* Creator card (clickable profile dialog) */}
+          <Card size="sm" className="rounded-xl py-0">
+            <CardHeader className="pb-2 pt-4">
+              <CardTitle className="text-sm font-semibold">Creator</CardTitle>
             </CardHeader>
-            <CardContent className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full border bg-muted text-sm font-semibold"
+            <CardContent className="p-2 pt-0">
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                aria-label={`View profile for ${request.creator.name}`}
+                className="group flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {getInitials(request.creator.name)}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">
-                  {request.creator.name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {request.creator.role}
-                </p>
-              </div>
+                <span className="flex min-w-0 items-center gap-3">
+                  <UserAvatar
+                    name={request.creator.name}
+                    avatarUrl={request.creator.avatarUrl}
+                    size="lg"
+                    className="size-10 text-sm"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground group-hover:underline">
+                      {request.creator.name}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {request.creator.role} · View profile
+                    </span>
+                  </span>
+                </span>
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={16}
+                  className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </button>
             </CardContent>
           </Card>
 
           {/* Workflow progress */}
-          <Card>
+          {/* Workflow progress & metadata */}
+          <Card size="sm" className="gap-4 rounded-xl">
             <CardHeader>
-              <CardTitle className="text-base">Workflow progress</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                <AppIcon
+                  name="workflowHistory"
+                  size={16}
+                  className="text-muted-foreground"
+                />
+                Workflow progress
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <WorkflowStepper
                 status={request.status}
                 history={timelineEvents}
+                compact
               />
-            </CardContent>
-          </Card>
-
-          {/* Metadata */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Metadata</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-xs text-muted-foreground">Created</dt>
-                  <dd className="font-mono text-xs">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-t pt-3.5 text-[13px]">
+                <dt className="text-muted-foreground">Creator</dt>
+                <dd className="flex min-w-0 items-center justify-end gap-2 font-medium">
+                  <UserAvatar
+                    name={request.creator.name}
+                    avatarUrl={request.creator.avatarUrl}
+                    size="sm"
+                  />
+                  <span className="truncate">{request.creator.name}</span>
+                </dd>
+                <dt className="text-muted-foreground">Created</dt>
+                <dd className="text-right tabular-nums">
+                  <time dateTime={request.createdAt}>
                     {formatDateTime(request.createdAt)}
-                  </dd>
-                </div>
+                  </time>
+                </dd>
                 {submittedEvent && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3">
-                    <dt className="text-xs text-muted-foreground">Submitted</dt>
-                    <dd className="font-mono text-xs">
-                      {formatDateTime(submittedEvent.occurredAt)}
+                  <>
+                    <dt className="text-muted-foreground">Submitted</dt>
+                    <dd className="text-right tabular-nums">
+                      <time dateTime={submittedEvent.occurredAt}>
+                        {formatDateTime(submittedEvent.occurredAt)}
+                      </time>
                     </dd>
-                  </div>
+                  </>
                 )}
                 {decisionEvent && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3">
-                    <dt className="text-xs text-muted-foreground">Resolved</dt>
-                    <dd className="font-mono text-xs">
-                      {formatDateTime(decisionEvent.occurredAt)}
+                  <>
+                    <dt className="text-muted-foreground">Resolved</dt>
+                    <dd className="text-right tabular-nums">
+                      <time dateTime={decisionEvent.occurredAt}>
+                        {formatDateTime(decisionEvent.occurredAt)}
+                      </time>
                     </dd>
-                  </div>
+                    <dt className="text-muted-foreground">Decided by</dt>
+                    <dd className="flex min-w-0 items-center justify-end gap-2 font-medium">
+                      <UserAvatar
+                        name={decisionEvent.actor.name}
+                        avatarUrl={decisionEvent.actor.avatarUrl}
+                        size="sm"
+                      />
+                      <span className="truncate">
+                        {decisionEvent.actor.name}
+                      </span>
+                    </dd>
+                  </>
                 )}
                 {turnaroundMs !== null && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3">
-                    <dt className="text-xs text-muted-foreground">Turnaround</dt>
-                    <dd className="font-mono text-xs tabular-nums">
+                  <>
+                    <dt className="text-muted-foreground">Turnaround</dt>
+                    <dd className="text-right font-mono text-xs tabular-nums text-foreground">
                       {formatDuration(turnaroundMs)}
                     </dd>
-                  </div>
+                  </>
                 )}
               </dl>
             </CardContent>
           </Card>
         </div>
       </div>
+
+      <CreatorProfileDialog
+        creatorId={request.creator.id}
+        initialCreator={request.creator}
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+      />
 
       <WorkflowActionConfirmDialog
         action={confirmAction}

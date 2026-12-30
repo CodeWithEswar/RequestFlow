@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ILLUSTRATION_ASSETS } from "@/lib/assets";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Sign-in error",
+};
 
 const ERROR_MESSAGES: Record<string, { title: string; description: string }> = {
   cancelled: {

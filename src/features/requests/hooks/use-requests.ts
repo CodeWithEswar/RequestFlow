@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CACHE_POLICIES, shouldRetryQuery } from "@/config/cache.config";
 import { requestsApi } from "@/features/requests/api/requests.api";
 import { requestQueryKeys } from "@/features/requests/query-keys";
 import { dashboardQueryKeys } from "@/features/dashboard/query-keys";
 import { reviewQueryKeys } from "@/features/review/query-keys";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { isApiClientError } from "@/lib/api/api-error";
+import type { RequestListResponse } from "@/lib/api/api.types";
 import type {
   CreateRequestInput,
   UpdateRequestInput,
@@ -38,17 +40,22 @@ function useActiveScope(): {
 export function useRequests(query: Partial<RequestListQuery> = {}) {
   const { workspace, userId, ready } = useActiveScope();
 
-  return useQuery({
+  return useQuery<RequestListResponse>({
     queryKey: ready
       ? requestQueryKeys.list(workspace!, userId!, query)
       : ["requests", "unauthenticated"],
     enabled: ready,
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
+    staleTime: CACHE_POLICIES.requestList.staleTime,
+    gcTime: CACHE_POLICIES.requestList.gcTime,
+    placeholderData: (previousData, previousQuery) => {
+      if (!ready || !previousQuery) return undefined;
+      const key = previousQuery.queryKey as readonly unknown[];
+      if (key[1] === workspace && key[3] === userId) {
+        return previousData;
       }
-      return count < 1;
+      return undefined;
     },
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => requestsApi.listRequests(query, signal),
   });
 }
@@ -62,12 +69,9 @@ export function useRequest(requestId: string | null | undefined) {
         ? requestQueryKeys.detail(workspace!, userId!, requestId)
         : ["request", "disabled"],
     enabled: Boolean(ready && requestId),
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
-      }
-      return count < 1;
-    },
+    staleTime: CACHE_POLICIES.requestDetail.staleTime,
+    gcTime: CACHE_POLICIES.requestDetail.gcTime,
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => requestsApi.getRequest(requestId!, signal),
   });
 }
@@ -81,7 +85,9 @@ export function useRequestHistory(requestId: string | null | undefined) {
         ? requestQueryKeys.history(workspace!, userId!, requestId)
         : ["request-history", "disabled"],
     enabled: Boolean(ready && requestId),
-    retry: false,
+    staleTime: CACHE_POLICIES.workflowHistory.staleTime,
+    gcTime: CACHE_POLICIES.workflowHistory.gcTime,
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => requestsApi.getRequestHistory(requestId!, signal),
   });
 }
@@ -95,6 +101,8 @@ export function useRequestActions(requestId: string | null | undefined) {
         ? requestQueryKeys.actions(workspace!, userId!, requestId)
         : ["request-actions", "disabled"],
     enabled: Boolean(ready && requestId),
+    staleTime: CACHE_POLICIES.actionEligibility.staleTime,
+    gcTime: CACHE_POLICIES.actionEligibility.gcTime,
     retry: false,
     queryFn: ({ signal }) => requestsApi.getRequestActions(requestId!, signal),
   });

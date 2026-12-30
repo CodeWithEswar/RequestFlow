@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -187,6 +187,24 @@
     outline-offset: 3px;
   }
 
+  /* Remove harsh default focus boxes inside Recharts SVG surfaces/slices */
+  .rf-chart-container,
+  .rf-chart-container .recharts-wrapper,
+  .rf-chart-container .recharts-surface,
+  .rf-chart-container .recharts-layer,
+  .rf-chart-container .recharts-sector,
+  .rf-chart-container svg,
+  .rf-chart-container path {
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rf-chart-container *:focus,
+  .rf-chart-container *:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
@@ -208,6 +226,17 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: var(--muted-foreground);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

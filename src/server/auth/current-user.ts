@@ -90,6 +90,20 @@ export async function signOutCurrentUser(): Promise<{
     }
   }
 
+  // Always sweep any leftover Supabase SSR cookie chunks (e.g. sb-*-auth-token.0/.1)
+  // so stale chunks cannot accumulate across sign-ins and trigger HTTP 431.
+  for (const cookie of cookieStore.getAll()) {
+    if (cookie.name.startsWith("sb-")) {
+      cookieStore.set(cookie.name, "", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.appOrigin.startsWith("https://"),
+        path: "/",
+        maxAge: 0,
+      });
+    }
+  }
+
   const redirectTo =
     previousWorkspace === "cloud"
       ? "/login/cloud"

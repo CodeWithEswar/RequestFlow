@@ -9,13 +9,12 @@ import { AppIcon } from "@/components/icons";
 import { PageContainer } from "@/components/layout";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ErrorState } from "@/components/shared/error-state";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkflowStepper } from "@/components/workflow/workflow-stepper";
@@ -157,6 +156,7 @@ export function RequestDetailsView({
     toStatus: event.toStatus,
     actorId: event.actor.id,
     actorName: event.actor.name,
+    actorAvatarUrl: event.actor.avatarUrl ?? null,
     occurredAt: event.occurredAt,
   }));
 
@@ -168,138 +168,112 @@ export function RequestDetailsView({
   const canSubmit = isCreator && eligibleSet.has(WORKFLOW_ACTIONS.SUBMIT);
   const canCancel = isCreator && eligibleSet.has(WORKFLOW_ACTIONS.CANCEL);
 
-  const submittedEvent = [...events]
-    .reverse()
-    .find((e) => e.toStatus === REQUEST_STATUSES.SUBMITTED);
-  const decisionEvent = [...events]
-    .reverse()
-    .find(
-      (e) =>
-        e.toStatus === REQUEST_STATUSES.APPROVED ||
-        e.toStatus === REQUEST_STATUSES.REJECTED
-    );
+  const showUpdated = formatDateTime(request.createdAt) !== formatDateTime(request.updatedAt);
 
   return (
-    <PageContainer className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={backHref}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <HugeiconsIcon
-                icon={ArrowLeft01Icon}
-                size={13}
-                aria-hidden="true"
-              />
-              {backLabel}
-            </Link>
-            <span aria-hidden="true" className="text-muted-foreground/50">
-              /
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleCopyId(request.id)}
-              aria-label={`Copy request ID ${request.id}`}
-              className="inline-flex items-center gap-1.5 rounded-md border bg-muted/50 px-2 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span>{request.id}</span>
-              <HugeiconsIcon
-                icon={copied ? Tick02Icon : Copy01Icon}
-                size={12}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight sm:text-3xl">
-              {request.title}
-            </h1>
-            <StatusBadge status={request.status} />
-          </div>
-
-          <p className="text-xs text-muted-foreground">
-            Created {formatDateTime(request.createdAt)} · Last updated{" "}
-            {formatDateTime(request.updatedAt)}
-          </p>
+    <PageContainer className="@container space-y-4 pt-3 sm:space-y-5 sm:pt-5 lg:pt-6">
+      <header className="space-y-2.5 @2xl:space-y-3">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="-ml-1.5 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={16} aria-hidden="true" />
+            {backLabel}
+          </Link>
+          <Button
+            variant="ghost"
+            onClick={() => void handleCopyId(request.id)}
+            aria-label={`Copy request ID ${request.id}`}
+            title={request.id}
+            className="min-w-0 shrink rounded-lg px-1.5 text-xs text-muted-foreground"
+          >
+            <span className="@md:hidden">{copied ? "Copied" : "Copy ID"}</span>
+            <span className="hidden min-w-0 truncate font-mono @md:block">{request.id}</span>
+            <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} aria-hidden="true" />
+          </Button>
         </div>
 
-        {/* Authoritative Creator workflow actions */}
-        {(canEdit || canSubmit || canCancel) && (
-          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-            {canEdit && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-10 gap-1.5 sm:min-h-9"
-                disabled={isActionPending}
-                onClick={() => setEditOpen(true)}
-              >
-                <AppIcon name="drafts" size={15} />
-                Edit draft
-              </Button>
-            )}
-            {canSubmit && (
-              <Button
-                type="button"
-                className="min-h-10 gap-1.5 sm:min-h-9"
-                disabled={isActionPending}
-                onClick={() => setConfirmAction(WORKFLOW_ACTIONS.SUBMIT)}
-              >
-                <AppIcon name="submitRequest" size={15} />
-                Submit request
-              </Button>
-            )}
-            {canCancel && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-10 gap-1.5 text-destructive hover:text-destructive sm:min-h-9"
-                disabled={isActionPending}
-                onClick={() => setConfirmAction(WORKFLOW_ACTIONS.CANCEL)}
-              >
-                <AppIcon name="cancelRequest" size={15} />
-                Cancel
-              </Button>
-            )}
+        <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:gap-5">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <h1 className="min-w-0 text-2xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] @2xl:text-3xl">
+              {request.title}
+            </h1>
+            <div className="mt-1 flex shrink-0 @2xl:mt-1.5">
+              <StatusBadge status={request.status} />
+            </div>
           </div>
-        )}
+
+          {(canEdit || canSubmit || canCancel) && (
+            <div
+              role="group"
+              aria-label="Request actions"
+              className="flex shrink-0 items-center gap-2 [&_button]:h-10 [&_button]:rounded-lg [&_button]:px-2 [&_button]:text-[13px] @sm:[&_button]:px-3 @2xl:[&_button]:h-9"
+            >
+              {canEdit && (
+                <Button
+                  variant="outline"
+                  aria-label="Edit draft"
+                  disabled={isActionPending}
+                  onClick={() => setEditOpen(true)}
+                >
+                  <AppIcon name="drafts" size={15} />
+                  <span>Edit<span className="hidden @md:inline"> draft</span></span>
+                </Button>
+              )}
+              {canCancel && (
+                <Button
+                  variant="outline"
+                  className="text-destructive hover:text-destructive"
+                  disabled={isActionPending}
+                  onClick={() => setConfirmAction(WORKFLOW_ACTIONS.CANCEL)}
+                >
+                  <AppIcon name="cancelRequest" size={15} />
+                  {canSubmit ? "Cancel" : "Cancel request"}
+                </Button>
+              )}
+              {canSubmit && (
+                <Button
+                  className="flex-1 @sm:flex-none"
+                  aria-label="Submit request"
+                  disabled={isActionPending}
+                  onClick={() => setConfirmAction(WORKFLOW_ACTIONS.SUBMIT)}
+                >
+                  <AppIcon name="submitRequest" size={15} />
+                  <span>Submit<span className="hidden @sm:inline"> request</span></span>
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
-      {/* Main two-column layout */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Primary column: Description & Activity history */}
-        <div className="min-w-0 space-y-6 lg:col-span-2">
-          <Card>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-3 @2xl:gap-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(19rem,32%)]">
+        <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-col @3xl:gap-4">
+          <Card size="sm" className="min-w-0 gap-2 rounded-xl">
             <CardHeader>
-              <CardTitle className="text-base">Description</CardTitle>
-              <CardDescription>
-                Request details rendered safely as plain text.
-              </CardDescription>
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <AppIcon name="requests" size={16} className="text-muted-foreground" />
+                Description
+              </h2>
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed text-foreground">
+              <p className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/85 [overflow-wrap:anywhere]">
                 {request.description}
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card size="sm" className="order-last min-w-0 gap-4 rounded-xl">
             <CardHeader>
-              <CardTitle className="text-base">Activity history</CardTitle>
-              <CardDescription>
-                Chronological workflow events recorded in the database.
-              </CardDescription>
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <AppIcon name="activity" size={16} className="text-muted-foreground" />
+                Activity history
+              </h2>
             </CardHeader>
             <CardContent>
               {historyQuery.isPending ? (
-                <div className="space-y-4">
-                  <Skeleton className="h-14 w-full rounded-lg motion-reduce:animate-none" />
-                  <Skeleton className="h-14 w-full rounded-lg motion-reduce:animate-none" />
-                </div>
+                <Skeleton className="h-12 w-full rounded-lg motion-reduce:animate-none" />
               ) : historyQuery.isError ? (
                 <ErrorState
                   title="History unavailable"
@@ -309,79 +283,46 @@ export function RequestDetailsView({
                   }}
                 />
               ) : (
-                <WorkflowTimeline events={timelineEvents} />
+                <WorkflowTimeline events={timelineEvents} compact />
               )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Secondary column: Lifecycle & Metadata */}
-        <div className="min-w-0 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Workflow progress</CardTitle>
-              <CardDescription>
-                Current lifecycle state and history.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <WorkflowStepper
-                status={request.status}
-                history={timelineEvents}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Metadata</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-xs text-muted-foreground">Status</dt>
-                  <dd>
-                    <StatusBadge status={request.status} />
+        <Card size="sm" className="min-w-0 gap-4 rounded-xl">
+          <CardHeader>
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <AppIcon name="workflowHistory" size={16} className="text-muted-foreground" />
+              Workflow progress
+            </h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <WorkflowStepper status={request.status} history={timelineEvents} compact />
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-t pt-3.5 text-[13px]">
+              <dt className="text-muted-foreground">Creator</dt>
+              <dd className="flex min-w-0 items-center justify-end gap-2 font-medium">
+                <UserAvatar
+                  name={request.creator.name}
+                  avatarUrl={request.creator.avatarUrl}
+                  size="sm"
+                />
+                <span className="truncate">{request.creator.name}</span>
+              </dd>
+              <dt className="text-muted-foreground">Created</dt>
+              <dd className="text-right tabular-nums">
+                <time dateTime={request.createdAt}>{formatDateTime(request.createdAt)}</time>
+              </dd>
+              {showUpdated && (
+                <>
+                  <dt className="text-muted-foreground">Updated</dt>
+                  <dd className="text-right tabular-nums">
+                    <time dateTime={request.updatedAt}>{formatDateTime(request.updatedAt)}</time>
                   </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 border-t pt-3">
-                  <dt className="text-xs text-muted-foreground">Creator</dt>
-                  <dd className="truncate font-medium">
-                    {request.creator.name}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 border-t pt-3">
-                  <dt className="text-xs text-muted-foreground">Created</dt>
-                  <dd className="font-mono text-xs text-foreground">
-                    {formatDateTime(request.createdAt)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 border-t pt-3">
-                  <dt className="text-xs text-muted-foreground">Updated</dt>
-                  <dd className="font-mono text-xs text-foreground">
-                    {formatDateTime(request.updatedAt)}
-                  </dd>
-                </div>
-                {submittedEvent && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3">
-                    <dt className="text-xs text-muted-foreground">Submitted</dt>
-                    <dd className="font-mono text-xs text-foreground">
-                      {formatDateTime(submittedEvent.occurredAt)}
-                    </dd>
-                  </div>
-                )}
-                {decisionEvent && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3">
-                    <dt className="text-xs text-muted-foreground">Resolved</dt>
-                    <dd className="font-mono text-xs text-foreground">
-                      {formatDateTime(decisionEvent.occurredAt)}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </CardContent>
-          </Card>
-        </div>
+                </>
+              )}
+            </dl>
+          </CardContent>
+        </Card>
       </div>
 
       <EditRequestDrawer

@@ -50,7 +50,13 @@ export type RequestListQuery = z.infer<typeof requestListQuerySchema>;
 export const activityQuerySchema = z
   .object({
     limit: positiveIntParam(10, 50),
+    search: requestListQuerySchema.shape.search,
+    status: requestListQuerySchema.shape.status,
+    since: z.iso.datetime().optional(),
+    before: z.iso.datetime().optional(),
+    beforeId: z.string().min(1).max(128).optional(),
   })
-  .strict();
+  .strict()
+  .refine((q) => Boolean(q.before) === Boolean(q.beforeId), "Incomplete activity cursor");
 
 export type ActivityQuery = z.infer<typeof activityQuerySchema>;

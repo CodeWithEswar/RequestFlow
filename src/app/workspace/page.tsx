@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { Assurance, AuthShell } from "@/features/auth/components/auth-shell";
 import { WorkspaceSelector } from "@/features/workspace/components/workspace-selector";
 import { publicStatus } from "@/features/workspace/public-status";
 import { getWorkspacePageState } from "@/server/workspace/workspace.service";
 
+export const metadata: Metadata = {
+  title: "Choose workspace",
+};
+
 async function WorkspaceContent() {
   const { availability, selectedWorkspace, context } = await getWorkspacePageState();
-  if (context) redirect("/dashboard");
 
   return (
     <WorkspaceSelector
@@ -16,6 +19,7 @@ async function WorkspaceContent() {
         local: publicStatus("local", availability.local),
       }}
       selectedWorkspace={selectedWorkspace}
+      activeWorkspace={context?.workspace ?? null}
     />
   );
 }

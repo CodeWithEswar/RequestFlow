@@ -1,24 +1,19 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
+import { ListSort, ListToolbar, type ListControls } from "@/components/shared/list-toolbar";
 import {
-  Cancel01Icon,
-  Loading03Icon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+  Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { StatusDot } from "@/features/requests/components/request-status-select";
+import type { RequestStatus } from "@/constants/request-status";
+import type { ReviewerDashboardSummary } from "@/server/services/dashboard.service";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import type { ReviewSortOption } from "@/features/review/schemas/review-query.schema";
-import { cn } from "@/lib/utils";
+  REVIEW_SORT_OPTIONS,
+  type ReviewSortOption,
+  type ReviewQueueStatusFilter,
+  type ReviewHistoryScope,
+  type ReviewDecision,
+} from "@/features/review/schemas/review-query.schema";
 
 export const REVIEW_SORT_LABELS: Record<ReviewSortOption, string> = {
   oldestSubmitted: "Oldest submitted",
@@ -28,127 +23,117 @@ export const REVIEW_SORT_LABELS: Record<ReviewSortOption, string> = {
   titleAsc: "Title (A–Z)",
 };
 
-const SORT_ENTRIES = Object.entries(REVIEW_SORT_LABELS) as [
-  ReviewSortOption,
-  string,
-][];
-
-interface ReviewToolbarProps {
-  searchInput: string;
-  onSearchChange: (value: string) => void;
-  sort: ReviewSortOption;
-  onSortChange: (sort: ReviewSortOption) => void;
-  isFetching: boolean;
-  onRefresh: () => void;
-  hasActiveFilters: boolean;
-  onClearFilters: () => void;
+interface FilterOption {
+  value: string;
+  label: string;
+  short?: string;
+  dot?: RequestStatus | "All";
+  count?: number;
 }
 
-export function ReviewToolbar({
-  searchInput,
-  onSearchChange,
-  sort,
-  onSortChange,
-  isFetching,
-  onRefresh,
-  hasActiveFilters,
-  onClearFilters,
-}: ReviewToolbarProps) {
+function ReviewFilter({ label, value, items, onSelect }: {
+  label: string;
+  value: string;
+  items: FilterOption[];
+  onSelect: (value: string) => void;
+}) {
+  const selected = items.find(item => item.value === value);
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card/60 p-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <HugeiconsIcon
-            icon={Search01Icon}
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchInput}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search title, ID, or creator..."
-            aria-label="Search review queue"
-            className="min-h-10 bg-background pl-9 pr-9 text-sm sm:min-h-9"
-          />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={() => onSearchChange("")}
-              aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <HugeiconsIcon icon={Cancel01Icon} size={14} aria-hidden="true" />
-            </button>
+    <Select items={items} value={value} onValueChange={next => { if (next) onSelect(next); }}>
+      <SelectTrigger
+        aria-label={label}
+        className="w-full min-w-0 rounded-lg px-2 text-[13px] font-medium data-[size=default]:h-10 @md:w-41 @2xl:data-[size=default]:h-9"
+      >
+        <SelectValue>
+          {selected?.dot && <StatusDot status={selected.dot} />}
+          <span className="truncate @md:hidden">{selected?.short ?? selected?.label}</span>
+          <span className="hidden truncate @md:block">{selected?.label}</span>
+          {selected?.count !== undefined && (
+            <span className="hidden text-xs text-muted-foreground tabular-nums @md:inline">{selected.count}</span>
           )}
-        </div>
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent align="start" className="min-w-48 rounded-xl">
+        <SelectGroup>
+          {items.map(item => (
+            <SelectItem key={item.value} value={item.value} className="min-h-10 rounded-lg data-highlighted:bg-accent">
+              {item.dot && <StatusDot status={item.dot} />}
+              {item.label}
+              {item.count !== undefined && (
+                <span className="ml-auto text-xs text-muted-foreground tabular-nums">{item.count}</span>
+              )}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
 
-        {hasActiveFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClearFilters}
-            className="min-h-9 text-xs text-muted-foreground hover:text-foreground"
-          >
-            Reset filters
-          </Button>
-        )}
-      </div>
+type ReviewToolbarProps = ListControls & {
+  update: (changes: Record<string, string | null>) => void;
+} & (
+  | { history: true; scope: ReviewHistoryScope; decision?: ReviewDecision }
+  | { history?: false; status: ReviewQueueStatusFilter; sort: ReviewSortOption; summary?: ReviewerDashboardSummary }
+);
 
-      <div className="flex flex-wrap items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="outline"
-                size="sm"
-                className="min-h-10 gap-1.5 sm:min-h-9"
-                aria-label={`Sort review queue: ${REVIEW_SORT_LABELS[sort]}`}
-              />
-            }
-          >
-            <span className="text-muted-foreground">Sort:</span>
-            <span>{REVIEW_SORT_LABELS[sort]}</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-48">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Sort order</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {SORT_ENTRIES.map(([value, label]) => (
-                <DropdownMenuItem
-                  key={value}
-                  onClick={() => onSortChange(value)}
-                >
-                  <span className={cn(sort === value && "font-semibold")}>
-                    {label}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          disabled={isFetching}
-          onClick={onRefresh}
-          aria-label="Refresh review queue"
-          className="size-10 sm:size-9"
-        >
-          <HugeiconsIcon
-            icon={Loading03Icon}
-            size={16}
-            className={cn(
-              isFetching && "animate-spin motion-reduce:animate-none"
-            )}
-            aria-hidden="true"
+export function ReviewToolbar(props: ReviewToolbarProps) {
+  const { update } = props;
+  const label = props.history ? "decision history" : "review queue";
+  return (
+    <ListToolbar
+      {...props}
+      pairedFilters={props.history}
+      searchLabel={`Search ${label}`}
+      placeholder="Title, ID or creator"
+      refreshLabel={`Refresh ${label}`}
+    >
+      {props.history ? (
+        <>
+          <ReviewFilter
+            label="Filter by outcome"
+            value={props.decision ?? "all"}
+            items={[
+              { value: "all", label: "All outcomes", dot: "All" },
+              { value: "Approved", label: "Approved", dot: "Approved" },
+              { value: "Rejected", label: "Rejected", dot: "Rejected" },
+            ]}
+            onSelect={value => update({ decision: value === "all" ? null : value })}
           />
-        </Button>
-      </div>
-    </div>
+          <ReviewFilter
+            label="Decision scope"
+            value={props.scope}
+            items={[
+              { value: "all", label: "All reviewers" },
+              { value: "mine", label: "My decisions" },
+            ]}
+            onSelect={value => update({ scope: value === "all" ? null : value })}
+          />
+        </>
+      ) : (
+        <>
+          <ReviewFilter
+            label="Filter review queue by status"
+            value={props.status}
+            items={[
+              { value: "all", label: "All statuses", dot: "All", count: props.summary?.visibleTotal },
+              { value: "Submitted", label: "Pending review", short: "Pending", dot: "Submitted", count: props.summary?.pendingReview },
+              { value: "Approved", label: "Approved", dot: "Approved", count: props.summary?.byStatus.Approved },
+              { value: "Rejected", label: "Rejected", dot: "Rejected", count: props.summary?.byStatus.Rejected },
+              { value: "Cancelled", label: "Cancelled", dot: "Cancelled", count: props.summary?.byStatus.Cancelled },
+            ]}
+            onSelect={status => update({ status })}
+          />
+          <ListSort
+            label={REVIEW_SORT_LABELS[props.sort]}
+            options={Object.values(REVIEW_SORT_LABELS)}
+            onChange={label => {
+              const sort = REVIEW_SORT_OPTIONS.find(key => REVIEW_SORT_LABELS[key] === label);
+              if (sort) update({ sort });
+            }}
+          />
+        </>
+      )}
+    </ListToolbar>
   );
 }

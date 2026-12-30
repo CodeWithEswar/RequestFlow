@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -6,6 +7,10 @@ import { PageContainer } from "@/components/layout";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { ReviewerWorkspace } from "@/features/review/components/reviewer-workspace";
 import { ReviewSkeleton } from "@/features/review/components/review-skeleton";
+
+export const metadata: Metadata = {
+  title: "Review queue",
+};
 
 async function ReviewContent() {
   const context = await resolveWorkspaceContext();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -6,6 +7,10 @@ import { PageContainer } from "@/components/layout";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { CreatorWorkspace } from "@/features/requests/components/creator-workspace";
 import { RequestListSkeleton } from "@/features/requests/components/request-list-skeleton";
+
+export const metadata: Metadata = {
+  title: "My requests",
+};
 
 async function RequestsContent() {
   const context = await resolveWorkspaceContext();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -9,6 +10,10 @@ import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
 import { readWorkspacePreference } from "@/server/workspace/workspace-cookie";
 import { WORKSPACE_COOKIE_NAME } from "@/types/workspace";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+};
 
 async function LoginRedirect() {
   const context = await resolveWorkspaceContext();

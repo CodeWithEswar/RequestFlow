@@ -8,6 +8,7 @@ const PROTECTED_PREFIXES = [
   "/requests",
   "/review",
   "/activity",
+  "/profile",
   "/settings",
 ];
 

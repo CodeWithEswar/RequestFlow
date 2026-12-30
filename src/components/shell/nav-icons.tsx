@@ -1,7 +1,7 @@
 "use client";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Settings01Icon } from "@hugeicons/core-free-icons";
+import { Settings01Icon, UserCircleIcon } from "@hugeicons/core-free-icons";
 import { AppIcon, type AppIconName } from "@/components/icons";
 import type { NavIconKey } from "@/config/navigation.config";
 
@@ -36,7 +36,7 @@ export function NavIcon({ icon, size = 18, className }: NavIconProps) {
 
   return (
     <HugeiconsIcon
-      icon={Settings01Icon}
+      icon={icon === "profile" ? UserCircleIcon : Settings01Icon}
       size={size}
       className={className}
       aria-hidden="true"

@@ -8,8 +8,7 @@ import { getDashboardActivityForWorkspace } from "@/server/services/dashboard.se
 export async function GET(request: Request) {
   return withApiErrorHandling(async () => {
     const context = await resolveApiContext(request);
-    const { limit } = parseQueryParams(request, activityQuerySchema);
-    const items = await getDashboardActivityForWorkspace(context, limit);
-    return apiSuccess({ items });
+    const query = parseQueryParams(request, activityQuerySchema);
+    return apiSuccess(await getDashboardActivityForWorkspace(context, query));
   });
 }

@@ -13,6 +13,7 @@ export type NavIconKey =
   | "rejected"
   | "history"
   | "activity"
+  | "profile"
   | "settings"
   | "create";
 
@@ -174,6 +175,15 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   },
   // Account items
   {
+    id: "profile",
+    label: "Profile",
+    href: "/profile",
+    icon: "profile",
+    group: "account",
+    roles: ALL_ROLES,
+    exact: true,
+  },
+  {
     id: "settings",
     label: "Settings",
     href: "/settings",
@@ -244,6 +254,7 @@ export const ROUTE_METADATA: readonly RouteMetadata[] = [
   { pattern: "/review/history", label: "Decision history", parent: "/review" },
   { pattern: "/review/[id]", label: "Review request", parent: "/review" },
   { pattern: "/activity", label: "Activity", parent: "/dashboard" },
+  { pattern: "/profile", label: "Profile", parent: "/dashboard" },
   { pattern: "/settings", label: "Settings", parent: "/dashboard" },
 ] as const;
 

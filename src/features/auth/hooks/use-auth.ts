@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { CACHE_POLICIES } from "@/config/cache.config";
 import type { AuthenticatedUser } from "@/server/auth/auth.types";
 import type { ApiResponse } from "@/types/api";
 
@@ -76,7 +77,8 @@ export function useCurrentUser(options?: { enabled?: boolean }) {
   return useQuery<AuthenticatedUser | null>({
     queryKey: AUTH_QUERY_KEY,
     enabled: options?.enabled ?? true,
-    staleTime: 60_000,
+    staleTime: CACHE_POLICIES.profile.staleTime,
+    gcTime: CACHE_POLICIES.profile.gcTime,
     retry: false,
     queryFn: async () => {
       const response = await fetch("/api/auth/me", {

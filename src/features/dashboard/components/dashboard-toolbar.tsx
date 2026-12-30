@@ -2,13 +2,24 @@
 
 import { useSyncExternalStore } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Loading03Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/ui/button";
 import {
-  DASHBOARD_RANGE_LABELS,
-} from "@/features/dashboard/schemas/dashboard-query.schema";
+  Calendar03Icon,
+  Loading03Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { DASHBOARD_RANGE_LABELS } from "@/features/dashboard/schemas/dashboard-query.schema";
 import { DASHBOARD_RANGES, type DashboardRange } from "@/types/dashboard";
-import { cn } from "@/lib/utils";
 
 interface DashboardToolbarProps {
   range: DashboardRange;
@@ -19,6 +30,11 @@ interface DashboardToolbarProps {
 }
 
 const emptySubscribe = () => () => {};
+
+const RANGE_ITEMS = DASHBOARD_RANGES.map((value) => ({
+  value,
+  label: DASHBOARD_RANGE_LABELS[value],
+}));
 
 export function DashboardToolbar({
   range,
@@ -42,65 +58,93 @@ export function DashboardToolbar({
       : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card/60 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="hidden items-center gap-1.5 pl-1 text-xs font-medium text-muted-foreground sm:inline-flex">
-          <HugeiconsIcon icon={Calendar03Icon} size={14} aria-hidden="true" />
-          Analytics range
-        </span>
-        <div
-          role="group"
-          aria-label="Analytics date range"
-          className="flex flex-wrap items-center gap-1 rounded-lg border bg-background p-0.5"
-        >
-          {DASHBOARD_RANGES.map((option) => {
-            const active = range === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onRangeChange(option)}
-                className={cn(
-                  "min-h-8 rounded-md px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-7",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                {DASHBOARD_RANGE_LABELS[option]}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-3 sm:justify-end">
-        {formattedTime && (
-          <span className="text-[11px] text-muted-foreground">
-            Updated {formattedTime}
+    <Card className="bg-card/60 py-0">
+      <CardContent className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <HugeiconsIcon icon={Calendar03Icon} size={14} aria-hidden="true" />
+            <span className="hidden min-[380px]:inline">Analytics range</span>
+            <span className="min-[380px]:hidden">Range</span>
           </span>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isRefreshing}
-          onClick={onRefresh}
-          aria-label="Refresh dashboard data"
-          className="min-h-9 gap-1.5 sm:min-h-8"
-        >
-          <HugeiconsIcon
-            icon={Loading03Icon}
-            size={14}
-            className={cn(
-              isRefreshing && "animate-spin motion-reduce:animate-none"
+
+          <Select
+            items={RANGE_ITEMS}
+            value={range}
+            onValueChange={(value) => {
+              if (
+                typeof value === "string" &&
+                (DASHBOARD_RANGES as readonly string[]).includes(value)
+              ) {
+                onRangeChange(value as DashboardRange);
+              }
+            }}
+          >
+            <SelectTrigger
+              aria-label="Analytics date range"
+              className="h-9 min-w-[140px] flex-1 rounded-xl bg-background text-xs font-medium sm:h-8 sm:w-44 sm:flex-none"
+            >
+              <SelectValue placeholder="Select range">
+                {DASHBOARD_RANGE_LABELS[range]}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent
+              align="start"
+              side="bottom"
+              sideOffset={6}
+              alignItemWithTrigger={false}
+            >
+              <SelectGroup>
+                {DASHBOARD_RANGES.map((option) => (
+                  <SelectItem key={option} value={option} className="text-xs">
+                    {DASHBOARD_RANGE_LABELS[option]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Separator className="sm:hidden" />
+
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          {formattedTime ? (
+            <span className="text-[11px] text-muted-foreground">
+              Updated {formattedTime}
+            </span>
+          ) : (
+            <span className="text-[11px] text-muted-foreground sm:hidden">
+              Syncing…
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isRefreshing}
+            onClick={onRefresh}
+            aria-label={
+              isRefreshing ? "Refreshing dashboard data" : "Refresh dashboard data"
+            }
+            className="min-h-9 gap-1.5 sm:min-h-8"
+          >
+            {isRefreshing ? (
+              <HugeiconsIcon
+                icon={Loading03Icon}
+                size={14}
+                className="animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+            ) : (
+              <HugeiconsIcon
+                icon={RefreshIcon}
+                size={14}
+                aria-hidden="true"
+              />
             )}
-            aria-hidden="true"
-          />
-          <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
-        </Button>
-      </div>
-    </div>
+            <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

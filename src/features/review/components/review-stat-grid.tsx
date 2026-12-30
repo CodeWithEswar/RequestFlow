@@ -1,90 +1,51 @@
-"use client";
-
 import Link from "next/link";
-import { AppIcon } from "@/components/icons";
-import { Skeleton } from "@/components/ui/skeleton";
-import { REQUEST_STATUSES } from "@/constants/request-status";
+import { Card } from "@/components/ui/card";
 import type { ReviewerDashboardSummary } from "@/server/services/dashboard.service";
 
 interface ReviewStatGridProps {
-  summary: ReviewerDashboardSummary | undefined;
-  isLoading: boolean;
+  summary?: ReviewerDashboardSummary;
+  history?: boolean;
 }
 
-export function ReviewStatGrid({ summary, isLoading }: ReviewStatGridProps) {
-  const myTotal = summary
-    ? summary.myDecisions.approved + summary.myDecisions.rejected
-    : undefined;
-
-  const cards = [
+export function ReviewStatGrid({ summary, history = false }: ReviewStatGridProps) {
+  const base = history ? "/review/history?decision=" : "/review?status=";
+  const metrics = [
+    history
+      ? {
+          label: "Total decisions", short: "Total", href: "/review/history",
+          value: summary && summary.byStatus.Approved + summary.byStatus.Rejected,
+        }
+      : {
+          label: "Pending review", short: "Pending", href: "/review",
+          value: summary?.pendingReview,
+        },
+    { label: "Approved", href: base + "Approved", value: summary?.byStatus.Approved },
+    { label: "Rejected", href: base + "Rejected", value: summary?.byStatus.Rejected },
     {
-      label: "Pending review",
-      value: summary?.pendingReview,
-      hint: "Awaiting decision",
-      href: "/review?status=Submitted",
-      icon: "reviewQueue" as const,
-      color: "var(--status-submitted)",
-    },
-    {
-      label: "Approved",
-      value: summary?.byStatus[REQUEST_STATUSES.APPROVED],
-      hint: "All visible approved",
-      href: "/review?status=Approved",
-      icon: "approved" as const,
-      color: "var(--status-approved)",
-    },
-    {
-      label: "Rejected",
-      value: summary?.byStatus[REQUEST_STATUSES.REJECTED],
-      hint: "All visible rejected",
-      href: "/review?status=Rejected",
-      icon: "rejected" as const,
-      color: "var(--status-rejected)",
-    },
-    {
-      label: "My decisions",
-      value: myTotal,
-      hint: summary
-        ? `${summary.myDecisions.approved} approved · ${summary.myDecisions.rejected} rejected`
-        : "Decisions made by you",
-      href: "/review/history?scope=mine",
-      icon: "workflowHistory" as const,
-      color: undefined,
+      label: "My decisions", short: "Mine", href: "/review/history?scope=mine",
+      value: summary && summary.myDecisions.approved + summary.myDecisions.rejected,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {cards.map((card) => (
-        <Link
-          key={card.label}
-          href={card.href}
-          className="group rounded-xl border bg-card px-4 py-3.5 transition-colors hover:border-muted-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-xs font-medium text-muted-foreground">
-              {card.label}
+    <Card size="sm" className="rounded-xl py-0">
+      <nav className="grid grid-cols-4 divide-x" aria-label="Review totals">
+        {metrics.map(({ label, short, href, value }) => (
+          <Link
+            key={label}
+            href={href}
+            className="flex min-w-0 flex-col items-center gap-0.5 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-1 sm:py-4"
+          >
+            <span className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
+              {value ?? "—"}
             </span>
-            <span
-              aria-hidden="true"
-              className="text-muted-foreground"
-              style={card.color ? { color: card.color } : undefined}
-            >
-              <AppIcon name={card.icon} size={15} />
+            <span className="text-[11px] font-medium text-muted-foreground min-[360px]:text-xs sm:text-sm">
+              <span className="sm:hidden">{short ?? label}</span>
+              <span className="hidden sm:inline">{label}</span>
             </span>
-          </div>
-          {isLoading ? (
-            <Skeleton className="mt-2 h-7 w-12 motion-reduce:animate-none" />
-          ) : (
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
-              {card.value !== undefined ? card.value : "—"}
-            </p>
-          )}
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-            {card.hint}
-          </p>
-        </Link>
-      ))}
-    </div>
+          </Link>
+        ))}
+      </nav>
+    </Card>
   );
 }

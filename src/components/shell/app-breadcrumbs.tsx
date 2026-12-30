@@ -19,7 +19,7 @@ export function AppBreadcrumbs({ items }: AppBreadcrumbsProps) {
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+      <ol className="flex min-w-0 items-center gap-1.5 text-sm max-[420px]:[&>li:not(:last-child)]:hidden">
         {items.map((item, index) => {
           const isLast = index === lastIndex;
           const isIntermediate = index > 0 && index < lastIndex;

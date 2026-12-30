@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -8,6 +9,10 @@ import { PageContainer } from "@/components/layout";
 import { AccessDenied } from "@/components/shared/access-denied";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReviewStudioView } from "@/features/review/components/review-studio-view";
+
+export const metadata: Metadata = {
+  title: "Review request",
+};
 
 async function ReviewDetailContent({
   params,

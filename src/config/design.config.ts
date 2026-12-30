@@ -6,8 +6,8 @@ export const designConfig = {
 
   layout: {
     sidebarWidth: 256,
-    collapsedSidebarWidth: 72,
-    headerHeight: 64,
+    collapsedSidebarWidth: 64,
+    headerHeight: 56,
     maxContentWidth: 1440,
   },
 

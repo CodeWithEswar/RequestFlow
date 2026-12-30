@@ -7,13 +7,13 @@ export function RequestListSkeleton({ viewMode = "table" }: { viewMode?: "table"
         role="status"
         aria-busy="true"
         aria-label="Loading requests"
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @2xl:gap-4 @min-[60rem]:grid-cols-3"
       >
         <span className="sr-only">Loading requests.</span>
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton
             key={i}
-            className="h-44 rounded-xl motion-reduce:animate-none"
+            className="h-48 rounded-2xl motion-reduce:animate-none"
           />
         ))}
       </div>

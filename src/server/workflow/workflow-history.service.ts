@@ -100,6 +100,7 @@ export async function getWorkflowHistoryEvents(
         select: {
           name: true,
           role: true,
+          avatarUrl: true,
         },
       },
     },
@@ -109,5 +110,6 @@ export async function getWorkflowHistoryEvents(
     ...toSerializedWorkflowEvent(row),
     actorName: row.actor.name,
     actorRole: row.actor.role,
+    actorAvatarUrl: row.actor.avatarUrl,
   }));
 }

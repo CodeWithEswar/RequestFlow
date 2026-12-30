@@ -25,6 +25,9 @@ export async function GET(
           id: event.actorId,
           name: event.actorName ?? "Unknown user",
           ...(event.actorRole ? { role: event.actorRole } : {}),
+          ...(event.actorAvatarUrl
+            ? { avatarUrl: event.actorAvatarUrl }
+            : {}),
         },
         occurredAt: event.occurredAt,
       })),

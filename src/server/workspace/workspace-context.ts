@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { AuthSource, type PrismaClient } from "@prisma/client";
 import {
@@ -123,9 +125,10 @@ async function resolveLocalSessionUser(
  *   when that session's workspace is server-enabled.
  * - Never mutates process.env or global workspace state.
  */
-export async function resolveWorkspaceContext(
-  env: Record<string, string | undefined> = process.env
+async function resolveWorkspaceContextUncached(
+  env: Record<string, string | undefined>
 ): Promise<WorkspaceContext | null> {
+  await io();
   const config = getWorkspaceConfig(env);
   const cookieStore = await cookies();
   const preferredWorkspace = readWorkspacePreference(
@@ -180,6 +183,25 @@ export async function resolveWorkspaceContext(
   }
 
   return null;
+}
+
+/**
+ * Request-scoped React `cache()` memoization eliminates duplicate
+ * `supabase.auth.getUser()` + DB user lookups when both ProtectedLayout and
+ * the nested page Server Component resolve the session in one render pass.
+ * Never shared across different requests or users.
+ */
+const resolveWorkspaceContextCached = cache(() =>
+  resolveWorkspaceContextUncached(process.env)
+);
+
+export async function resolveWorkspaceContext(
+  env?: Record<string, string | undefined>
+): Promise<WorkspaceContext | null> {
+  if (env && env !== process.env) {
+    return resolveWorkspaceContextUncached(env);
+  }
+  return resolveWorkspaceContextCached();
 }
 
 export async function requireWorkspaceContext(): Promise<WorkspaceContext> {

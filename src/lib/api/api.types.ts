@@ -22,6 +22,7 @@ export interface RequestDetailResponse extends SerializedRequest {
     id: string;
     name: string;
     role: UserRole;
+    avatarUrl?: string | null;
   };
   eligibleActions: WorkflowActionEligibility[];
 }
@@ -48,6 +49,7 @@ export interface RequestHistoryResponse {
       id: string;
       name: string;
       role?: UserRole;
+      avatarUrl?: string | null;
     };
     occurredAt: string;
   }[];

@@ -66,6 +66,7 @@ export interface DashboardPendingQueueItem {
   id: string;
   title: string;
   creatorName: string;
+  creatorAvatarUrl?: string | null;
   submittedAt: string;
   waitingMs: number;
   submissionTimestampSource: "event" | "created_fallback";

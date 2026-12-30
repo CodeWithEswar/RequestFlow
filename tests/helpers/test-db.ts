@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -34,13 +34,20 @@ export function createIsolatedTestDatabase(): IsolatedTestDatabase {
   const dbPath = path.join(os.tmpdir(), `requestflow-test-${randomUUID()}.db`);
   const databaseUrl = `file:${dbPath.replace(/\\/g, "/")}`;
 
-  execFileSync(process.execPath, [PRISMA_BIN, "migrate", "deploy"], {
-    env: {
-      ...process.env,
-      DATABASE_URL: databaseUrl,
-    },
-    stdio: "pipe",
-  });
+  // Some Windows schema engine builds expect the SQLite file to exist.
+  writeFileSync(dbPath, "", { flag: "wx" });
+  try {
+    execFileSync(process.execPath, [PRISMA_BIN, "migrate", "deploy"], {
+      env: {
+        ...process.env,
+        DATABASE_URL: databaseUrl,
+      },
+      stdio: "pipe",
+    });
+  } catch (error) {
+    removeSqliteArtifacts(dbPath);
+    throw error;
+  }
 
   let client = new PrismaClient({
     datasources: {

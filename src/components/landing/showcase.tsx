@@ -14,7 +14,7 @@ const screens = [
   ["requests", "My Requests", "Find a draft or filter your requests by status."],
   ["review", "Review Center", "See which requests are waiting for your decision in the review queue."],
   ["details", "Request Details", "Read the original request alongside its current status and history."],
-  ["history", "Workflow History", "See who changed each request and when in the activity feed."],
+  ["history", "Activity", "Follow status changes by date or filter the timeline by request, person or status."],
   ["search", "Command Search", "Press Ctrl or ⌘ + K in the app to find requests, pages and actions."],
 ] as const;
 

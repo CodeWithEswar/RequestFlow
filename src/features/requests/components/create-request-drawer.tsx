@@ -4,12 +4,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AppIcon } from "@/components/icons";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { CreateRequestForm } from "@/features/requests/components/create-request-form";
@@ -55,8 +55,9 @@ export function CreateRequestDrawer({
 
   return (
     <>
-      <Sheet
+      <Dialog
         open={open}
+        disablePointerDismissal={isDirty || isPending}
         onOpenChange={(nextOpen) => {
           if (!nextOpen) {
             requestClose();
@@ -65,33 +66,32 @@ export function CreateRequestDrawer({
           }
         }}
       >
-        <SheetContent
-          side="right"
+        <DialogContent
           showCloseButton={!isPending}
-          className="flex h-dvh w-full flex-col gap-0 p-0 data-[side=right]:sm:max-w-[500px]"
+          className="flex max-h-[90dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-2xl border p-0 sm:max-w-[520px]"
         >
-          <SheetHeader className="shrink-0 space-y-2 border-b px-5 py-4 sm:px-6">
+          <DialogHeader className="shrink-0 space-y-2 border-b px-5 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-3 pr-8">
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
                 >
                   <AppIcon name="createRequest" size={16} />
                 </span>
-                <SheetTitle className="text-base font-semibold">
+                <DialogTitle className="truncate text-base font-semibold">
                   Create request
-                </SheetTitle>
+                </DialogTitle>
               </div>
               <StatusBadge status="Draft" />
             </div>
-            <SheetDescription>
+            <DialogDescription>
               Start a new request in your workspace. Initial status is always
               Draft.
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
             <CreateRequestForm
               onSubmit={handleCreate}
               onCancel={requestClose}
@@ -100,8 +100,8 @@ export function CreateRequestDrawer({
               pendingLabel="Saving draft..."
             />
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog
         open={confirmDiscardOpen}

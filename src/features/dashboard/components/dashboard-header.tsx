@@ -38,9 +38,9 @@ export function DashboardHeader({
 
   return (
     <>
-      <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
+      <header className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="min-w-0 space-y-1 sm:space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <Badge variant="outline" className="gap-1.5 px-2 py-0.5 text-[11px]">
               <AppIcon
                 name={isCloud ? "cloudWorkspace" : "localWorkspace"}
@@ -48,15 +48,21 @@ export function DashboardHeader({
               />
               {isCloud ? "Cloud workspace" : "Local demo"}
             </Badge>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground sm:text-xs">
               {isReviewer ? "Reviewer overview" : "Creator overview"}
             </span>
           </div>
 
-          <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">
-            {greeting}, {displayName}
+          <h1 className="min-w-0 font-semibold tracking-tight">
+            <span className="block text-xs font-normal text-muted-foreground sm:inline sm:text-3xl sm:font-semibold sm:leading-tight sm:text-foreground">
+              {greeting}
+              <span className="hidden sm:inline">, </span>
+            </span>
+            <span className="block break-words text-xl leading-tight sm:inline sm:text-3xl">
+              {displayName}
+            </span>
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {isReviewer
               ? "Monitor incoming submissions, review turnaround, and recent decisions."
               : "Track your approval requests from draft creation through resolution."}
@@ -68,7 +74,9 @@ export function DashboardHeader({
             <Link
               href="/review"
               className={cn(
-                buttonVariants({ className: "min-h-11 gap-2 sm:min-h-9" })
+                buttonVariants({
+                  className: "min-h-11 w-full gap-2 sm:min-h-9 sm:w-auto",
+                })
               )}
             >
               <AppIcon name="reviewQueue" size={16} />
@@ -77,7 +85,7 @@ export function DashboardHeader({
           ) : (
             <Button
               type="button"
-              className="min-h-11 gap-2 sm:min-h-9"
+              className="min-h-11 w-full gap-2 sm:min-h-9 sm:w-auto"
               onClick={() => setCreateOpen(true)}
             >
               <AppIcon name="createRequest" size={16} />

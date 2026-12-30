@@ -1,0 +1,42 @@
+.rf-workspace-art {
+  display: block;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf-visible .rf-workspace-art :is([data-part="cloud"], [data-part="laptop"]) {
+    animation: rf-workspace-lift .45s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .rf-visible .rf-workspace-art [data-part="badge"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rf-workspace-badge .46s cubic-bezier(.22, 1, .36, 1) .24s both;
+  }
+  .rf-visible .rf-workspace-art :is([data-part="gleam"], [data-part="prompt"]) {
+    animation: rf-workspace-draw .36s ease-out .18s both;
+  }
+  .rf-visible .rf-workspace-art [data-part="disk"] {
+    animation: rf-workspace-disk .35s cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+@keyframes rf-workspace-lift {
+  from { opacity: .45; transform: translateY(8px); }
+}
+
+@keyframes rf-workspace-badge {
+  from { opacity: 0; transform: translate(17px, -8px) rotate(7deg) scale(.88); }
+  75% { transform: translate(-1px, 1px) rotate(-1deg); }
+}
+
+@keyframes rf-workspace-draw {
+  from { opacity: 0; stroke-dashoffset: 1; }
+  40% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes rf-workspace-disk {
+  from { opacity: 0; transform: translateY(-12px); }
+  75% { transform: translateY(1px); }
+}

@@ -9,6 +9,7 @@ import {
   getRequestStatusSummary,
 } from "@/server/repositories/request.repository";
 import type { WorkspaceContext } from "@/server/workspace/workspace-context";
+import type { ActivityQuery } from "@/schemas/request-query.schema";
 
 export interface CreatorDashboardSummary {
   role: "Creator";
@@ -48,6 +49,7 @@ export interface DashboardActivityItem {
   actor: {
     id: string;
     name: string;
+    avatarUrl?: string | null;
     role: string;
   };
   occurredAt: string;
@@ -116,21 +118,42 @@ export async function getDashboardSummaryForWorkspace(
 
 export async function getDashboardActivityForWorkspace(
   context: WorkspaceContext,
-  limit = 10
-): Promise<DashboardActivityItem[]> {
+  { limit, status, search, since, before, beforeId }: ActivityQuery
+): Promise<{ items: DashboardActivityItem[]; hasMore: boolean }> {
   const boundedLimit = Math.min(50, Math.max(1, Math.floor(limit)));
-  const visibilityWhere: Prisma.RequestWhereInput =
-    buildRequestVisibilityWhere(context.user);
+  const conditions: Prisma.WorkflowEventWhereInput[] = [
+    { request: buildRequestVisibilityWhere(context.user) },
+  ];
+  if (search) {
+    // SQLite's contains is already case-insensitive. PostgreSQL requires mode.
+    const match = context.workspace === "cloud"
+      ? { contains: search, mode: "insensitive" as const }
+      : { contains: search };
+    conditions.push({
+      OR: [{ request: { title: match } }, { actor: { name: match } }, { requestId: match }],
+    });
+  }
+  if (before && beforeId) {
+    const timestamp = new Date(before);
+    conditions.push({
+      OR: [
+        { occurredAt: { lt: timestamp } },
+        { occurredAt: timestamp, id: { lt: beforeId } },
+      ],
+    });
+  }
 
   const events = await context.db.workflowEvent.findMany({
     where: {
-      request: visibilityWhere,
+      AND: conditions,
+      toStatus: status,
+      occurredAt: since ? { gte: new Date(since) } : undefined,
     },
     orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
-    take: boundedLimit,
+    take: boundedLimit + 1,
     include: {
       actor: {
-        select: { id: true, name: true, role: true },
+        select: { id: true, name: true, avatarUrl: true, role: true },
       },
       request: {
         select: { id: true, title: true, status: true },
@@ -138,7 +161,7 @@ export async function getDashboardActivityForWorkspace(
     },
   });
 
-  return events.map((event) => ({
+  const items = events.slice(0, boundedLimit).map((event) => ({
     id: event.id,
     requestId: event.request.id,
     requestTitle: event.request.title,
@@ -148,8 +171,10 @@ export async function getDashboardActivityForWorkspace(
     actor: {
       id: event.actor.id,
       name: event.actor.name,
+      avatarUrl: event.actor.avatarUrl,
       role: event.actor.role,
     },
     occurredAt: event.occurredAt.toISOString(),
   }));
+  return { items, hasMore: events.length > boundedLimit };
 }

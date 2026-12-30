@@ -2,6 +2,8 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { AppIcon, type AppIconName } from "@/components/icons";
+import { EmptyStateArt } from "@/components/shared/empty-state-art";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -143,16 +145,6 @@ function buildActions(
     });
   }
 
-  if (actions.length === 0) {
-    actions.push({
-      id: "view-activity",
-      title: "View recent activity",
-      description: "Inspect authorized workflow history across the workspace.",
-      href: "/activity",
-      icon: "activity",
-    });
-  }
-
   return actions.slice(0, 4);
 }
 
@@ -163,52 +155,78 @@ export function DashboardActionCenter({
   const actions = buildActions(role, analytics);
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-4">
+    <Card className="flex h-full flex-col">
+      <CardHeader className="pb-3 sm:pb-4">
         <CardTitle className="text-base">Action center</CardTitle>
         <CardDescription>
           Recommended next steps based on live workspace state.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2">
-        {actions.map((action) => (
-          <Link
-            key={action.id}
-            href={action.href}
-            className="group flex items-center justify-between gap-3 rounded-xl border bg-background px-3.5 py-3 transition-colors hover:border-muted-foreground/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="flex min-w-0 items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
+      <CardContent className="flex flex-1 flex-col gap-2">
+        {actions.length === 0 ? (
+          <div className="flex flex-1 min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 px-4 py-8 text-center">
+            <EmptyStateArt artwork="review" />
+            <p className="mt-2 text-sm font-medium text-foreground">
+              All caught up
+            </p>
+            <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+              No pending actions require your attention right now.
+            </p>
+          </div>
+        ) : (
+          <>
+            {actions.map((action) => (
+              <Link
+                key={action.id}
+                href={action.href}
+                className="group flex items-center justify-between gap-3 rounded-xl border bg-background px-3.5 py-3 transition-colors hover:border-muted-foreground/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <AppIcon name={action.icon} size={16} />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-medium text-foreground">
-                  {action.title}
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
+                  >
+                    <AppIcon name={action.icon} size={16} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug text-foreground">
+                      {action.title}
+                    </span>
+                    <span className="block text-xs leading-snug text-muted-foreground">
+                      {action.description}
+                    </span>
+                  </span>
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {action.description}
-                </span>
-              </span>
-            </span>
 
-            <span className="flex shrink-0 items-center gap-2">
-              {action.badge && (
-                <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground">
-                  {action.badge}
+                <span className="flex shrink-0 items-center gap-2">
+                  {action.badge && (
+                    <Badge
+                      variant="secondary"
+                      className="px-1.5 py-0.5 font-mono text-[11px] tabular-nums"
+                    >
+                      {action.badge}
+                    </Badge>
+                  )}
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={15}
+                    className="text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
                 </span>
-              )}
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={15}
-                className="text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-        ))}
+              </Link>
+            ))}
+
+            <p className="mt-auto border-t pt-3 text-xs text-muted-foreground">
+              Showing{" "}
+              <span className="font-mono font-medium tabular-nums text-foreground">
+                {actions.length}
+              </span>{" "}
+              prioritized {actions.length === 1 ? "action" : "actions"} for your
+              role.
+            </p>
+          </>
+        )}
       </CardContent>
     </Card>
   );

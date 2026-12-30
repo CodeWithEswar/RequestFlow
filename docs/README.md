@@ -60,6 +60,7 @@ Welcome to the RequestFlow technical documentation index. Every document below c
 | [security-audit.md](security-audit.md) | Phase 13 8-layer security audit and `npm audit` findings |
 | [concurrency.md](concurrency.md) | Optimistic locking and race-condition handling |
 | [performance.md](performance.md) | SQLite query plans, index verification, and caching strategy |
+| [cache-architecture.md](cache-architecture.md) | Phase 15-R4 multi-layer caching, prefetching, and instant navigation |
 | [testing.md](testing.md) | Unit, integration, and browser verification strategy |
 | [demo-mode.md](demo-mode.md) | Local demonstration mode security guards and setup |
 | [supabase-setup.md](supabase-setup.md) | Step-by-step Supabase + Google Cloud OAuth setup guide |

@@ -1,9 +1,6 @@
-import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { ILLUSTRATION_ASSETS } from "@/lib/assets";
+import { Button } from "@/components/ui/button";
 import type { ReviewQueueStatusFilter } from "@/features/review/schemas/review-query.schema";
-import { cn } from "@/lib/utils";
 
 interface ReviewEmptyStateProps {
   hasSearch: boolean;
@@ -21,11 +18,11 @@ export function ReviewEmptyState({
   if (hasSearch) {
     return (
       <EmptyState
-        illustration={ILLUSTRATION_ASSETS.notFound}
+        artwork="search"
         title="No matching requests"
-        description="No authorized requests matched your current search or filter."
+        description="Try another title, request ID or creator."
         action={
-          <Button type="button" variant="outline" onClick={onClearFilters}>
+          <Button type="button" variant="outline" className="rounded-lg" onClick={onClearFilters}>
             Clear search & filters
           </Button>
         }
@@ -36,21 +33,13 @@ export function ReviewEmptyState({
   if (status === "Submitted") {
     return (
       <EmptyState
-        illustration={ILLUSTRATION_ASSETS.emptyReview}
+        artwork="review"
         title="All caught up"
-        description="There are no submitted requests waiting for review right now."
+        description="New submissions will appear here for review."
         action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" variant="outline" onClick={onRefresh}>
-              Refresh queue
-            </Button>
-            <Link
-              href="/review/history"
-              className={cn(buttonVariants({ variant: "ghost" }))}
-            >
-              View decision history
-            </Link>
-          </div>
+          <Button type="button" variant="outline" className="rounded-lg" onClick={onRefresh}>
+            Refresh queue
+          </Button>
         }
       />
     );
@@ -58,7 +47,7 @@ export function ReviewEmptyState({
 
   return (
     <EmptyState
-      illustration={ILLUSTRATION_ASSETS.emptyReview}
+      artwork="review"
       title={
         status === "all"
           ? "No reviewable requests yet"
@@ -66,7 +55,7 @@ export function ReviewEmptyState({
       }
       description="Submitted and previously reviewed requests will appear here automatically."
       action={
-        <Button type="button" variant="outline" onClick={onClearFilters}>
+        <Button type="button" variant="outline" className="rounded-lg" onClick={onClearFilters}>
           Show pending queue
         </Button>
       }

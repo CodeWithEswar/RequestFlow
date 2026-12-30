@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -6,6 +7,10 @@ import { AppError } from "@/server/errors/app-error";
 import { PageContainer } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RequestDetailsView } from "@/features/requests/components/request-details-view";
+
+export const metadata: Metadata = {
+  title: "Request details",
+};
 
 async function RequestDetailContent({
   params,

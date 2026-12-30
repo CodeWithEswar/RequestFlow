@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import { EmptyStateArt } from "@/components/shared/empty-state-art";
 import {
   Card,
   CardContent,
@@ -17,18 +18,53 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { REQUEST_STATUSES, type RequestStatus } from "@/constants/request-status";
+import { STATUS_COLORS, type RequestStatus } from "@/constants/request-status";
 import { USER_ROLES, type UserRole } from "@/constants/roles";
 import type { DashboardStatusDatum } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
 
-const STATUS_COLORS: Record<RequestStatus, string> = {
-  [REQUEST_STATUSES.DRAFT]: "#71717a",
-  [REQUEST_STATUSES.SUBMITTED]: "#3b82f6",
-  [REQUEST_STATUSES.APPROVED]: "#16a34a",
-  [REQUEST_STATUSES.REJECTED]: "#dc2626",
-  [REQUEST_STATUSES.CANCELLED]: "#a1a1aa",
-};
+interface DistributionTooltipProps {
+  active?: boolean;
+  total: number;
+  payload?: { name?: string; value?: number; payload?: DashboardStatusDatum }[];
+}
+
+function DistributionTooltip({
+  active,
+  total,
+  payload,
+}: DistributionTooltipProps) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  const item = payload[0];
+  const status = item.payload?.status;
+  const count = Number(item.value ?? 0);
+  const pct = total > 0 ? Math.round((count / total) * 1000) / 10 : 0;
+  const color = status ? STATUS_COLORS[status] : "#71717a";
+
+  return (
+    <div className="min-w-[140px] rounded-xl border border-border bg-popover/95 px-3 py-2 text-xs text-popover-foreground shadow-xl backdrop-blur-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 font-medium text-foreground">
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: color }}
+          />
+          {String(item.name ?? "")}
+        </span>
+        <span className="font-mono font-semibold tabular-nums text-foreground">
+          {count}
+        </span>
+      </div>
+      <p className="mt-1 pl-4 font-mono text-[11px] tabular-nums text-muted-foreground">
+        {pct}% of total
+      </p>
+    </div>
+  );
+}
 
 interface RequestDistributionChartProps {
   role: UserRole;
@@ -83,8 +119,9 @@ export function RequestDistributionChart({
 
       <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-2">
         {total === 0 ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 text-center">
-            <p className="text-sm font-medium text-foreground">
+          <div className="flex min-h-[200px] flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center sm:min-h-[220px]">
+            <EmptyStateArt artwork="requests" />
+            <p className="mt-2 text-sm font-medium text-foreground">
               No requests in this period
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -92,9 +129,9 @@ export function RequestDistributionChart({
             </p>
           </div>
         ) : (
-          <div className="relative h-[220px] w-full min-w-0">
+          <div className="rf-chart-container relative h-[200px] w-full min-w-0 sm:h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
+              <PieChart style={{ outline: "none" }}>
                 <Pie
                   data={visibleData}
                   dataKey="count"
@@ -104,7 +141,9 @@ export function RequestDistributionChart({
                   innerRadius={58}
                   outerRadius={84}
                   paddingAngle={visibleData.length > 1 ? 2 : 0}
+                  stroke="none"
                   strokeWidth={0}
+                  style={{ outline: "none" }}
                   isAnimationActive={!shouldReduceMotion}
                   animationDuration={250}
                 >
@@ -112,23 +151,14 @@ export function RequestDistributionChart({
                     <Cell
                       key={entry.status}
                       fill={STATUS_COLORS[entry.status]}
+                      stroke="none"
+                      style={{ outline: "none" }}
                     />
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value, name) => {
-                    const numeric = Number(value ?? 0);
-                    const pct =
-                      total > 0 ? Math.round((numeric / total) * 1000) / 10 : 0;
-                    return [`${numeric} (${pct}%)`, String(name ?? "")];
-                  }}
-                  contentStyle={{
-                    backgroundColor: "var(--popover)",
-                    borderColor: "var(--border)",
-                    borderRadius: "0.75rem",
-                    color: "var(--popover-foreground)",
-                    fontSize: "12px",
-                  }}
+                  cursor={false}
+                  content={<DistributionTooltip total={total} />}
                 />
               </PieChart>
             </ResponsiveContainer>

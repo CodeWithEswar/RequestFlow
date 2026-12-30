@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Sheet,
@@ -26,6 +26,7 @@ import type {
 interface MobileNavigationProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
   user: AuthenticatedUser;
   workspace: WorkspaceType;
   availability: WorkspaceAvailability;
@@ -34,9 +35,14 @@ interface MobileNavigationProps {
   summary?: DashboardSummary;
 }
 
+const DESKTOP_QUERY = "(min-width: 64rem)";
+const isDesktopViewport = () => window.matchMedia(DESKTOP_QUERY).matches;
+const isDesktopOnServer = () => false;
+
 export function MobileNavigation({
   open,
   onOpenChange,
+  triggerRef,
   user,
   workspace,
   availability,
@@ -49,6 +55,17 @@ export function MobileNavigation({
   const routeKey = `${pathname}?${searchParams.toString()}`;
   const prevRouteKeyRef = useRef(routeKey);
 
+  const subscribeToDesktop = useCallback((onChange: () => void) => {
+    const media = window.matchMedia(DESKTOP_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) onOpenChange(false);
+      onChange();
+    };
+    media.addEventListener("change", handleChange);
+    return () => media.removeEventListener("change", handleChange);
+  }, [onOpenChange]);
+  const desktop = useSyncExternalStore(subscribeToDesktop, isDesktopViewport, isDesktopOnServer);
+
   // Close drawer automatically when navigating to a new route or status filter.
   useEffect(() => {
     if (prevRouteKeyRef.current !== routeKey) {
@@ -59,11 +76,14 @@ export function MobileNavigation({
     }
   }, [routeKey, open, onOpenChange]);
 
+  if (desktop) return null;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="w-[min(85vw,20rem)] max-w-xs gap-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-xs"
+        finalFocus={() => triggerRef.current?.offsetWidth ? triggerRef.current : false}
+        className="rf-mobile-sidebar gap-0 bg-sidebar p-0 text-sidebar-foreground motion-reduce:transition-none [&_[data-slot=sheet-close]]:top-[calc(env(safe-area-inset-top)+.5rem)] [&_[data-slot=sheet-close]]:right-2 [&_[data-slot=sheet-close]]:size-10"
       >
         <SheetTitle className="sr-only">
           {appConfig.name} navigation menu
@@ -74,6 +94,7 @@ export function MobileNavigation({
 
         <SidebarHeader
           collapsed={false}
+          inDrawer
           onNavigate={() => onOpenChange(false)}
         />
         <SidebarNavigation

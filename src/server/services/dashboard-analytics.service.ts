@@ -201,7 +201,7 @@ export async function getDashboardAnalyticsForWorkspace(
         id: true,
         title: true,
         createdAt: true,
-        creator: { select: { name: true } },
+        creator: { select: { name: true, avatarUrl: true } },
         workflowEvents: {
           where: { toStatus: RequestStatus.Submitted },
           select: { occurredAt: true },
@@ -308,6 +308,7 @@ export async function getDashboardAnalyticsForWorkspace(
         id: req.id,
         title: req.title,
         creatorName: req.creator.name,
+        creatorAvatarUrl: req.creator.avatarUrl,
         submittedAt: submittedAtDate.toISOString(),
         waitingMs,
         submissionTimestampSource: subEvent

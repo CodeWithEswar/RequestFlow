@@ -83,13 +83,13 @@ export async function listReviewQueueForWorkspace(
       createdAt: true,
       updatedAt: true,
       creator: {
-        select: { name: true },
+        select: { name: true, avatarUrl: true },
       },
       workflowEvents: {
         select: {
           toStatus: true,
           occurredAt: true,
-          actor: { select: { name: true } },
+          actor: { select: { name: true, avatarUrl: true } },
         },
         orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
       },
@@ -118,6 +118,7 @@ export async function listReviewQueueForWorkspace(
       title: row.title,
       status: row.status,
       creatorName: row.creator.name,
+      creatorAvatarUrl: row.creator.avatarUrl,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       submittedAt: submittedAtDate.toISOString(),
@@ -127,6 +128,7 @@ export async function listReviewQueueForWorkspace(
       waitingMs,
       decidedAt: decisionEvent ? decisionEvent.occurredAt.toISOString() : null,
       decidedByName: decisionEvent ? decisionEvent.actor.name : null,
+      decidedByAvatarUrl: decisionEvent ? decisionEvent.actor.avatarUrl : null,
       processingTimeMs: computeProcessingMs(
         submittedEvent?.occurredAt ?? null,
         decisionEvent?.occurredAt ?? null
@@ -239,14 +241,14 @@ export async function listDecisionHistoryForWorkspace(
         toStatus: true,
         occurredAt: true,
         actor: {
-          select: { id: true, name: true, role: true },
+          select: { id: true, name: true, role: true, avatarUrl: true },
         },
         request: {
           select: {
             id: true,
             title: true,
             status: true,
-            creator: { select: { name: true } },
+            creator: { select: { name: true, avatarUrl: true } },
             workflowEvents: {
               where: { toStatus: RequestStatus.Submitted },
               select: { occurredAt: true },
@@ -271,12 +273,14 @@ export async function listDecisionHistoryForWorkspace(
       requestTitle: event.request.title,
       requestStatus: event.request.status,
       creatorName: event.request.creator.name,
+      creatorAvatarUrl: event.request.creator.avatarUrl,
       decision:
         event.toStatus === RequestStatus.Approved ? "Approved" : "Rejected",
       actor: {
         id: event.actor.id,
         name: event.actor.name,
         role: event.actor.role,
+        avatarUrl: event.actor.avatarUrl,
       },
       occurredAt: event.occurredAt.toISOString(),
       processingTimeMs: computeProcessingMs(

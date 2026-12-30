@@ -1,0 +1,52 @@
+.rf-empty-art {
+  display: block;
+  width: 120px;
+  max-width: 100%;
+  height: auto;
+  margin-block-end: .75rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf-empty-art[data-in-view] [data-part="back"] {
+    animation: rf-empty-back .46s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .rf-empty-art[data-in-view] [data-part="surface"] {
+    animation: rf-empty-surface .46s cubic-bezier(.22, 1, .36, 1) .07s both;
+  }
+
+  .rf-empty-art[data-in-view] [data-part="accent"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rf-empty-accent .42s cubic-bezier(.22, 1, .36, 1) .25s both;
+  }
+
+  .rf-empty-art[data-in-view] [data-part="trace"] {
+    stroke-dasharray: 1;
+    animation: rf-empty-trace .33s ease-out .36s both;
+  }
+
+  .rf-empty-art[data-in-view][data-artwork="activity"] [data-part="trace"] {
+    animation-delay: .2s;
+  }
+}
+
+@keyframes rf-empty-back {
+  from { opacity: .3; transform: translate(8px, 7px); }
+}
+
+@keyframes rf-empty-surface {
+  from { opacity: .5; transform: translateY(9px); }
+}
+
+@keyframes rf-empty-accent {
+  from { opacity: 0; transform: translate(10px, -6px) scale(.72); }
+  73% { transform: translate(-1px, 1px) scale(1.04); }
+}
+
+@keyframes rf-empty-trace {
+  from { opacity: 0; stroke-dashoffset: 1; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}

@@ -1,13 +1,16 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { CACHE_POLICIES, shouldRetryQuery } from "@/config/cache.config";
 import { dashboardApi } from "@/features/dashboard/api/dashboard.api";
 import { dashboardQueryKeys } from "@/features/dashboard/query-keys";
 import type { DashboardAnalyticsQuery } from "@/features/dashboard/schemas/dashboard-query.schema";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
-import { isApiClientError } from "@/lib/api/api-error";
 import type { WorkspaceType } from "@/types/workspace";
 import type { DashboardAnalyticsResponse } from "@/types/dashboard";
+
+const emptySubscribe = () => () => {};
 
 function useActiveScope(): {
   workspace: WorkspaceType | null;
@@ -15,6 +18,9 @@ function useActiveScope(): {
   ready: boolean;
 } {
   const { data: user } = useCurrentUser();
+  // The shell can populate the summary cache before a streamed page hydrates.
+  // Keep the initial query key consistent with the server's loading state.
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const workspace =
     user?.workspace ??
     (user?.authSource === "demo"
@@ -25,7 +31,7 @@ function useActiveScope(): {
   return {
     workspace,
     userId: user?.id ?? null,
-    ready: Boolean(workspace && user?.id),
+    ready: mounted && Boolean(workspace && user?.id),
   };
 }
 
@@ -37,12 +43,9 @@ export function useDashboardSummary() {
       ? dashboardQueryKeys.summary(workspace!, userId!)
       : ["dashboard-summary", "unauthenticated"],
     enabled: ready,
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
-      }
-      return count < 1;
-    },
+    staleTime: CACHE_POLICIES.dashboardSummary.staleTime,
+    gcTime: CACHE_POLICIES.dashboardSummary.gcTime,
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => dashboardApi.getDashboardSummary(signal),
   });
 }
@@ -57,6 +60,8 @@ export function useDashboardAnalytics(
       ? dashboardQueryKeys.analytics(workspace!, userId!, query)
       : ["dashboard-analytics", "unauthenticated"],
     enabled: ready,
+    staleTime: CACHE_POLICIES.dashboardAnalytics.staleTime,
+    gcTime: CACHE_POLICIES.dashboardAnalytics.gcTime,
     placeholderData: (previousData, previousQuery) => {
       // Only keep placeholder data when workspace & user match!
       if (!ready || !previousQuery) return undefined;
@@ -66,12 +71,7 @@ export function useDashboardAnalytics(
       }
       return undefined;
     },
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
-      }
-      return count < 1;
-    },
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => dashboardApi.getDashboardAnalytics(query, signal),
   });
 }
@@ -84,12 +84,9 @@ export function useDashboardActivity(limit = 10) {
       ? dashboardQueryKeys.activity(workspace!, userId!, limit)
       : ["dashboard-activity", "unauthenticated"],
     enabled: ready,
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
-      }
-      return count < 1;
-    },
+    staleTime: CACHE_POLICIES.dashboardActivity.staleTime,
+    gcTime: CACHE_POLICIES.dashboardActivity.gcTime,
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => dashboardApi.getDashboardActivity(limit, signal),
   });
 }

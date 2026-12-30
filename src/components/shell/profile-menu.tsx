@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -12,6 +11,7 @@ import {
   Settings01Icon,
   Sun03Icon,
   Tick02Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { AppIcon } from "@/components/icons";
 import {
@@ -32,8 +32,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { RoleBadge } from "@/components/shared/role-badge";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { useLogout } from "@/features/auth/hooks/use-auth";
-import { getInitials, isAllowedAvatarUrl } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
 import type { AuthenticatedUser } from "@/server/auth/auth.types";
 import type { WorkspaceType } from "@/types/workspace";
@@ -57,45 +57,32 @@ export function ProfileMenu({
 
   const isCloud = workspace === "cloud";
   const customWorkspaceIcon = isCloud ? "cloudWorkspace" : "localWorkspace";
-  const avatarUrl = isAllowedAvatarUrl(user.avatarUrl) ? user.avatarUrl : null;
+  const roleLabel = user.role + (isCloud ? "" : " · Demo");
 
-  const avatar = avatarUrl ? (
-    <Image
-      src={avatarUrl}
-      alt={`${user.name} avatar`}
-      width={32}
-      height={32}
-      className="size-8 shrink-0 rounded-full border object-cover"
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-semibold text-foreground"
-    >
-      {getInitials(user.name)}
-    </span>
+  const avatar = (
+    <UserAvatar name={user.name} avatarUrl={user.avatarUrl} size="lg" />
   );
 
   const triggerButton = (
     <DropdownMenuTrigger
       className={cn(
-        "flex w-full items-center rounded-xl transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none",
+        "flex min-h-11 items-center rounded-lg transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none",
         collapsed
-          ? "justify-center p-1.5"
-          : "justify-between gap-2.5 px-2 py-2 text-left"
+          ? "size-11 justify-center"
+          : "w-full justify-between gap-2.5 px-2 py-1.5 text-left"
       )}
-      aria-label={`Account menu for ${user.name}`}
+      aria-label={collapsed ? `Account menu for ${user.name}` : undefined}
     >
+      {!collapsed && <span className="sr-only">Account menu for </span>}
       <span className="flex min-w-0 items-center gap-2.5">
         {avatar}
         {!collapsed && (
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium text-sidebar-foreground">
+            <span className="block truncate text-[.8125rem] font-semibold text-sidebar-foreground">
               {user.name}
             </span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {user.role}
-              {!isCloud ? " · Demo" : ""}
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {roleLabel}
             </span>
           </span>
         )}
@@ -156,6 +143,15 @@ export function ProfileMenu({
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
+          <DropdownMenuItem
+            onClick={() => {
+              onNavigate?.();
+              router.push("/profile");
+            }}
+          >
+            <HugeiconsIcon icon={UserCircleIcon} size={16} aria-hidden="true" />
+            <span>Profile</span>
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
               onNavigate?.();

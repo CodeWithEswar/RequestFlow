@@ -23,6 +23,7 @@ describe("navigation registry", () => {
       "drafts",
       "submitted",
       "activity",
+      "profile",
       "settings",
     ]);
     expect(ids).not.toContain("review-queue");
@@ -41,6 +42,7 @@ describe("navigation registry", () => {
       "rejected",
       "decision-history",
       "activity",
+      "profile",
       "settings",
     ]);
     expect(ids).not.toContain("my-requests");
@@ -54,6 +56,17 @@ describe("navigation registry", () => {
     expect(getNavigationForRole("Admin" as unknown as UserRole)).toEqual([]);
     expect(getQuickActionsForRole(null)).toEqual([]);
     expect(getQuickActionsForRole("Admin" as unknown as UserRole)).toEqual([]);
+  });
+
+  it("links both roles to their profile from the account section", () => {
+    for (const role of [USER_ROLES.CREATOR, USER_ROLES.REVIEWER]) {
+      const profile = getFlatNavigationForRole(role).find(item => item.id === "profile");
+      expect(profile).toMatchObject({ group: "account", href: "/profile", exact: true });
+    }
+    expect(resolveBreadcrumbs("/profile")).toEqual([
+      { label: "Overview", href: "/dashboard" },
+      { label: "Profile" },
+    ]);
   });
 
   it("filters quick actions by role and RBAC permission", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { CACHE_POLICIES, shouldRetryQuery } from "@/config/cache.config";
 import { reviewApi } from "@/features/review/api/review.api";
 import { reviewQueryKeys } from "@/features/review/query-keys";
 import type {
@@ -8,7 +9,10 @@ import type {
   ReviewQueueQuery,
 } from "@/features/review/schemas/review-query.schema";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
-import { isApiClientError } from "@/lib/api/api-error";
+import type {
+  DecisionHistoryResponse,
+  ReviewQueueResponse,
+} from "@/types/review";
 import type { WorkspaceType } from "@/types/workspace";
 
 function useActiveScope(): {
@@ -34,17 +38,22 @@ function useActiveScope(): {
 export function useReviewQueue(query: Partial<ReviewQueueQuery> = {}) {
   const { workspace, userId, ready } = useActiveScope();
 
-  return useQuery({
+  return useQuery<ReviewQueueResponse>({
     queryKey: ready
       ? reviewQueryKeys.queue(workspace!, userId!, query)
       : ["review-queue", "unauthenticated"],
     enabled: ready,
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
+    staleTime: CACHE_POLICIES.reviewQueue.staleTime,
+    gcTime: CACHE_POLICIES.reviewQueue.gcTime,
+    placeholderData: (previousData, previousQuery) => {
+      if (!ready || !previousQuery) return undefined;
+      const key = previousQuery.queryKey as readonly unknown[];
+      if (key[1] === workspace && key[3] === userId) {
+        return previousData;
       }
-      return count < 1;
+      return undefined;
     },
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => reviewApi.getQueue(query, signal),
   });
 }
@@ -52,17 +61,22 @@ export function useReviewQueue(query: Partial<ReviewQueueQuery> = {}) {
 export function useDecisionHistory(query: Partial<ReviewHistoryQuery> = {}) {
   const { workspace, userId, ready } = useActiveScope();
 
-  return useQuery({
+  return useQuery<DecisionHistoryResponse>({
     queryKey: ready
       ? reviewQueryKeys.history(workspace!, userId!, query)
       : ["review-history", "unauthenticated"],
     enabled: ready,
-    retry: (count, error) => {
-      if (isApiClientError(error) && error.status >= 400 && error.status < 500) {
-        return false;
+    staleTime: CACHE_POLICIES.decisionHistory.staleTime,
+    gcTime: CACHE_POLICIES.decisionHistory.gcTime,
+    placeholderData: (previousData, previousQuery) => {
+      if (!ready || !previousQuery) return undefined;
+      const key = previousQuery.queryKey as readonly unknown[];
+      if (key[1] === workspace && key[3] === userId) {
+        return previousData;
       }
-      return count < 1;
+      return undefined;
     },
+    retry: shouldRetryQuery,
     queryFn: ({ signal }) => reviewApi.getDecisionHistory(query, signal),
   });
 }

@@ -85,13 +85,24 @@
   mask-image: radial-gradient(ellipse 43% 50% at 50% 41%, transparent 42%, #0009 93%);
 }
 .rf-branch {
+  --rf-cycle: 480px;
+  --rf-speed: 4s;
+  --rf-phase: -.7s;
+  --rf-direction: 1;
+  --rf-accent: var(--status-submitted);
   position: absolute;
   width: min(34%, 510px);
   top: 100px;
   mask-image: linear-gradient(to right, transparent, black 23%, black 82%, transparent);
 }
 .rf-left { left: max(0px, 50% - 780px); }
-.rf-right { right: max(0px, 50% - 780px); transform: scaleX(-1); }
+.rf-right {
+  --rf-accent: var(--status-approved);
+  --rf-direction: -1;
+  --rf-phase: -1s;
+  right: max(0px, 50% - 780px);
+  transform: scaleX(-1);
+}
 .rf-node {
   position: absolute;
   display: grid;
@@ -107,11 +118,10 @@
 }
 .rf-node-a { left: 32.92%; top: 23.7%; }
 .rf-node-b { left: 59.17%; top: 60.37%; }
-.rf-left .rf-node-b, .rf-left .rf-signal { color: var(--status-submitted); }
-.rf-right .rf-node-a, .rf-right .rf-signal { color: var(--status-approved); }
+.rf-left .rf-node-b, .rf-right .rf-node-a { color: var(--rf-accent); }
 .rf-right .rf-node svg { transform: scaleX(-1); }
 .rf-node svg { width: 51%; height: 51%; }
-.rf-signal { stroke-dasharray: 8 100; stroke-dashoffset: 8; opacity: 0; }
+.rf-signal { display: none; stroke: var(--rf-accent); }
 .rf-intro { width: 94%; margin-inline: auto; }
 .rf-tag {
   display: inline-flex;
@@ -177,6 +187,7 @@
   font-weight: 500;
 }
 .rf-expand { position: absolute; right: 0; padding: 10px 15px; }
+.rf-expand-mobile { display: none; }
 .rf-expand:hover { color: var(--foreground); }
 .rf-expand:focus-visible { outline-offset: -4px; }
 .rf-dots {
@@ -469,20 +480,10 @@
 #roles .rf-panel { max-width: 840px; }
 .rf-workspaces { grid-template-columns: 1fr 1fr; gap: 22px; text-align: center; }
 .rf-workspaces article { display: flex; flex-direction: column; padding: 28px 32px 32px; }
-.rf-workspace-art {
-  display: block;
+.rf-workspaces .rf-workspace-art {
   width: 196px;
-  max-width: 100%;
   height: auto;
-  pointer-events: none;
   margin: 0 auto 18px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rf-workspaces .rf-visible .rf-workspace-art { animation: rf-workspace-rise .3s var(--ease-out) .1s both; }
-}
-@keyframes rf-workspace-rise {
-  from { opacity: .65; transform: translateY(7px) scale(.96); }
-  70% { transform: translateY(-2px) scale(1.01); }
 }
 .rf-layers, .rf-stack { display: grid; grid-template-columns: repeat(8, 1fr); }
 .rf-layers > div { text-align: center; position: relative; }
@@ -491,8 +492,23 @@
 .rf-layers h3, .rf-stack h3, .rf-footer h3 { font-size: 14px; font-weight: 600; }
 .rf-layers p, .rf-stack p { font-size: 13px; text-wrap: balance; line-height: 1.5; color: var(--muted-foreground); margin-top: 4px; }
 .rf-stack { grid-template-columns: repeat(5,1fr); gap: 1px; border: 1px solid var(--border); overflow: hidden; border-radius: 14px; background: var(--border); }
-.rf-stack li { display: flex; gap: 14px; align-items: center; padding: 24px 18px; background: var(--surface); }
+.rf-stack li { display: flex; gap: 14px; align-items: center; padding: 22px 18px; background: var(--surface); }
 .rf-stack svg { flex-shrink: 0; }
+.rf-tech-badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transition: transform 0.2s var(--ease-out);
+}
+.rf-tech-badge svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.34)); }
+@media (prefers-reduced-motion: no-preference) {
+  .rf-stack li:hover .rf-tech-badge { transform: translateY(-2px) scale(1.03); }
+}
 .rf-faq { max-width: 760px; margin: auto; }
 .rf-faq details { border-bottom: 1px solid var(--border); }
 .rf-faq summary { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 20px 0; font-weight: 500; list-style: none; }
@@ -568,6 +584,9 @@
   .rf-description { font-size: 15px; }
 }
 @media (max-width: 600px) {
+  .rf-frame { max-width: 420px; margin-inline: auto; }
+  .rf-expand-desktop { display: none; }
+  .rf-expand-mobile { display: block; }
   .rf-network { height: 610px; }
   .rf-network::before { mask-image: radial-gradient(ellipse, transparent 10%, #0008); }
   .rf-tag, .rf-note { font-size: 12px; }
@@ -601,9 +620,7 @@
   .rf-lede { animation-delay: 105ms; }
   .rf-intro .rf-actions, .rf-note { animation-delay: 155ms; }
   .rf-hero figure { animation: rf-preview .92s var(--ease-out) .21s backwards; }
-  .rf-signal { animation: rf-travel 2.8s ease-in-out .25s; }
-  .rf-right .rf-signal { animation-direction: reverse; animation-delay: .65s; }
-  .rf-visible { animation: rf-rise .6s var(--ease-out) backwards; }
+  .rf-landing .rf-visible { animation: rf-rise .6s var(--ease-out) backwards; }
   .rf-bento .rf-visible:nth-child(3n+2) { animation-delay: 65ms; }
   .rf-bento .rf-visible:nth-child(3n) { animation-delay: 130ms; }
   .rf-visible .rf-art :is(g, path) { transform-box: fill-box; transform-origin: center; }
@@ -638,6 +655,41 @@
     .rf-faq details[open]::details-content { height: auto; opacity: 1; }
   }
 }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .rf-network[data-flowing] { --rf-play: running; }
+  .rf-signal { display: inline; }
+  /* All layers travel one dash period per cycle, with their leading edges aligned. */
+  .rf-signal path {
+    stroke-dasharray: calc(var(--rf-length) * 1px) calc(var(--rf-cycle) - var(--rf-length) * 1px);
+    animation: rf-travel var(--rf-speed) linear var(--rf-phase) infinite;
+  }
+  .rf-left .rf-signal path {
+    animation-delay: calc(var(--rf-phase) + var(--rf-speed) * (var(--rf-length) / 480 - 1));
+  }
+  .rf-right .rf-signal path { animation-direction: reverse; }
+  .rf-trail { --rf-length: 76; opacity: .25; }
+  .rf-streak { --rf-length: 38; opacity: .72; }
+  .rf-glow { --rf-length: .1; opacity: .19; }
+  .rf-tip { --rf-length: .1; }
+  .rf-branch-light { --rf-length: 26; --rf-phase: -2.1s; opacity: .32; }
+  .rf-side-light { --rf-length: 45; --rf-phase: -3.2s; opacity: .46; }
+  .rf-node::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid var(--rf-accent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--rf-accent) 32%, transparent);
+    animation: rf-node-light var(--rf-speed) ease-in-out infinite;
+  }
+  .rf-junction { animation: rf-junction-light var(--rf-speed) ease-in-out infinite; }
+  .rf-node::after, .rf-junction {
+    animation-delay: calc(var(--rf-phase) + var(--rf-speed) * (var(--rf-direction) * var(--rf-distance) / 480 - 2));
+  }
+  .rf-signal path, .rf-junction, .rf-node::after {
+    animation-play-state: var(--rf-play, paused);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .rf-landing *, .rf-nav-link::after { transition: none !important; }
   .rf-landing .rf-btn, .rf-landing .rf-btn svg, .rf-bento article:hover svg { transform: none; }
@@ -647,9 +699,16 @@
 @keyframes rf-flatten { from { transform: perspective(2200px) rotateX(4deg); } to { transform: perspective(2200px) rotateX(0); } }
 @keyframes rf-change { from { opacity: .35; transform: translateY(5px); } }
 @keyframes rf-travel {
-  0% { stroke-dashoffset: 8; opacity: 0; }
-  20%, 75% { opacity: .75; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
+  from { stroke-dashoffset: 0px; }
+  to { stroke-dashoffset: -480px; }
+}
+@keyframes rf-node-light {
+  0%, 100% { opacity: .85; }
+  16%, 92% { opacity: 0; }
+}
+@keyframes rf-junction-light {
+  0%, 100% { fill: var(--rf-accent); stroke: var(--rf-accent); }
+  11%, 96% { fill: var(--card); stroke: currentColor; }
 }
 @keyframes rf-record { from { opacity: .35; transform: translateX(-14px); } }
 @keyframes rf-grow { from { transform: scaleY(.19); } }

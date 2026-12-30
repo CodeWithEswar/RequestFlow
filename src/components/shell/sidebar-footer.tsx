@@ -27,14 +27,15 @@ export function SidebarFooter({
   return (
     <div
       className={cn(
-        "shrink-0 space-y-2 border-t border-sidebar-border",
-        collapsed ? "flex flex-col items-center p-2" : "p-3"
+        "rf-sidebar-footer flex shrink-0 flex-col gap-1.5 border-t border-sidebar-border",
+        collapsed && "items-center"
       )}
     >
       <WorkspaceSwitcher
         currentWorkspace={workspace}
         availability={availability}
         variant={collapsed ? "collapsed" : "sidebar"}
+        className={collapsed ? undefined : "rf-sidebar-workspace"}
       />
       <ProfileMenu
         user={user}

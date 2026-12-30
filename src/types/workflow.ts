@@ -23,6 +23,7 @@ export interface WorkflowEvent {
   toStatus: RequestStatus;
   actorId: string;
   actorName?: string;
+  actorAvatarUrl?: string | null;
   occurredAt: string;
 }
 

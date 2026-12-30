@@ -1,10 +1,10 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   BrowserIcon, SecurityCheckIcon, Database01Icon, FlowConnectionIcon, FingerprintScanIcon,
-  Layers01Icon, CodeSquareIcon, TypescriptIcon, ReactIcon, TailwindcssIcon, SqlIcon,
-  Key01Icon, TestTube01Icon, ServerIcon, DatabaseSyncIcon, SourceCodeIcon,
+  Layers01Icon, CodeSquareIcon, Key01Icon,
 } from "@hugeicons/core-free-icons";
 import { Reveal } from "./reveal";
+import { TechBadge, type TechIconId } from "./tech-icons";
 
 const layers = [
   [BrowserIcon, "Interface", "Choose a request action."],
@@ -38,25 +38,25 @@ export function Architecture() {
   );
 }
 
-const stack = [
-  [ServerIcon, "Next.js", "App Router"],
-  [ReactIcon, "React", "Interface"],
-  [TypescriptIcon, "TypeScript", "Type checking"],
-  [TailwindcssIcon, "Tailwind CSS", "Styling"],
-  [Database01Icon, "Prisma", "Dual-provider ORM"],
-  [SqlIcon, "PostgreSQL & SQLite", "Cloud & Local storage"],
-  [Key01Icon, "Supabase", "Auth & Postgres"],
-  [SourceCodeIcon, "Zod", "Input validation"],
-  [DatabaseSyncIcon, "TanStack Query", "Server state"],
-  [TestTube01Icon, "Vitest", "Automated tests"],
-] as const;
+const stack: ReadonlyArray<readonly [TechIconId, string, string]> = [
+  ["nextjs", "Next.js", "App Router"],
+  ["react", "React", "Interface"],
+  ["typescript", "TypeScript", "Type checking"],
+  ["tailwindcss", "Tailwind CSS", "Styling"],
+  ["prisma", "Prisma", "Dual-provider ORM"],
+  ["database", "PostgreSQL & SQLite", "Cloud & Local storage"],
+  ["supabase", "Supabase", "Auth & Postgres"],
+  ["zod", "Zod", "Input validation"],
+  ["tanstack", "TanStack Query", "Server state"],
+  ["vitest", "Vitest", "Automated tests"],
+];
 
 export function Technology() {
   return (
     <ul className="rf-stack">
       {stack.map(([icon, title, purpose]) => (
         <li key={title}>
-          <HugeiconsIcon icon={icon} size={24} aria-hidden />
+          <TechBadge id={icon} />
           <div><h3>{title}</h3><p>{purpose}</p></div>
         </li>
       ))}

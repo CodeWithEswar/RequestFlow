@@ -1,5 +1,6 @@
 "use client";
 
+import type { RefObject } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Menu01Icon,
@@ -15,6 +16,7 @@ interface AppHeaderProps {
   breadcrumbs: BreadcrumbItem[];
   isSidebarCollapsed: boolean;
   onToggleSidebar: () => void;
+  mobileMenuTrigger: RefObject<HTMLButtonElement | null>;
   onOpenMobileMenu: () => void;
   onOpenSearch: () => void;
 }
@@ -23,18 +25,21 @@ export function AppHeader({
   breadcrumbs,
   isSidebarCollapsed,
   onToggleSidebar,
+  mobileMenuTrigger,
   onOpenMobileMenu,
   onOpenSearch,
 }: AppHeaderProps) {
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-3 backdrop-blur-sm sm:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {/* Mobile navigation drawer trigger */}
         <Button
           variant="ghost"
           size="icon"
+          ref={mobileMenuTrigger}
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
+          aria-haspopup="dialog"
           className="size-10 shrink-0 lg:hidden"
         >
           <HugeiconsIcon icon={Menu01Icon} size={20} aria-hidden="true" />
@@ -47,6 +52,7 @@ export function AppHeader({
           onClick={onToggleSidebar}
           aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!isSidebarCollapsed}
+          aria-controls="workspace-sidebar"
           className="hidden shrink-0 lg:inline-flex"
         >
           <HugeiconsIcon

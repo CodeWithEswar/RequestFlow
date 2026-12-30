@@ -35,14 +35,15 @@ export function AppSidebar({
   collapsed,
 }: AppSidebarProps) {
   const width = collapsed
-    ? designConfig.layout.collapsedSidebarWidth
-    : designConfig.layout.sidebarWidth;
+    ? `${designConfig.layout.collapsedSidebarWidth}px`
+    : `clamp(224px, 19vw, ${designConfig.layout.sidebarWidth}px)`;
 
   return (
     <aside
+      id="workspace-sidebar"
       aria-label="Workspace sidebar"
       style={{ width }}
-      className="hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex"
+      className="hidden h-full min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex"
     >
       <SidebarHeader collapsed={collapsed} />
       <SidebarNavigation

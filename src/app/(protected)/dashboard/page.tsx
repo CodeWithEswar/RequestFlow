@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
@@ -5,6 +6,10 @@ import {
   DashboardSkeleton,
   DashboardView,
 } from "@/features/dashboard/components";
+
+export const metadata: Metadata = {
+  title: "Overview",
+};
 
 async function DashboardContent() {
   const context = await resolveWorkspaceContext();

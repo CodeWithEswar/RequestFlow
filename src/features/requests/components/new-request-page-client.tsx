@@ -28,8 +28,9 @@ export function NewRequestPageClient() {
   }
 
   return (
-    <PageContainer size="compact" className="space-y-6">
+    <PageContainer className="space-y-4 py-4 sm:space-y-5 sm:py-6 lg:py-8">
       <PageHeader
+        compactMobile
         icon={<AppIcon name="createRequest" size={18} />}
         title="New request"
         description="Start a new approval request saved initially as a Draft."
@@ -46,8 +47,8 @@ export function NewRequestPageClient() {
         }
       />
 
-      <Card>
-        <CardContent className="p-5 sm:p-6">
+      <Card className="py-0">
+        <CardContent className="p-4 sm:p-6">
           <CreateRequestForm
             onSubmit={handleCreate}
             onCancel={() => router.push("/requests")}

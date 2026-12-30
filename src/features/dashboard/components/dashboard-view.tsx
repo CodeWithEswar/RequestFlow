@@ -45,11 +45,10 @@ export function DashboardView({
   const activityQuery = useDashboardActivity(6);
 
   const isRefreshing =
-    summaryQuery.isFetching ||
-    analyticsQuery.isFetching ||
-    activityQuery.isFetching;
-
-  const generatedAt = analyticsQuery.data?.generatedAt;
+    summaryQuery.isFetching || analyticsQuery.isFetching || activityQuery.isFetching;
+  const summary = summaryQuery.data;
+  const analytics = analyticsQuery.data;
+  const generatedAt = analytics?.generatedAt;
   const referenceNow = useMemo(
     () => (generatedAt ? new Date(generatedAt) : new Date(0)),
     [generatedAt]
@@ -73,8 +72,21 @@ export function DashboardView({
   const allFailed =
     summaryQuery.isError && analyticsQuery.isError && activityQuery.isError;
 
+  const dashboardProps = {
+    summaryLoading: summaryQuery.isPending,
+    analytics,
+    analyticsLoading: analyticsQuery.isPending,
+    analyticsError: analyticsQuery.isError,
+    onRetryAnalytics: () => void analyticsQuery.refetch(),
+    activity: activityQuery.data?.items,
+    activityLoading: activityQuery.isPending,
+    activityError: activityQuery.isError,
+    onRetryActivity: () => void activityQuery.refetch(),
+    referenceNow,
+  };
+
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-4 sm:space-y-6">
       <DashboardHeader
         userName={userName}
         role={role}
@@ -86,7 +98,7 @@ export function DashboardView({
         onRangeChange={handleRangeChange}
         onRefresh={handleRefresh}
         isRefreshing={isRefreshing}
-        lastUpdatedAt={analyticsQuery.data?.generatedAt}
+        lastUpdatedAt={generatedAt}
       />
 
       {allFailed ? (
@@ -97,47 +109,13 @@ export function DashboardView({
         />
       ) : role === USER_ROLES.REVIEWER ? (
         <ReviewerDashboard
-          summary={
-            summaryQuery.data?.role === "Reviewer"
-              ? summaryQuery.data
-              : undefined
-          }
-          summaryLoading={summaryQuery.isPending}
-          analytics={analyticsQuery.data}
-          analyticsLoading={analyticsQuery.isPending}
-          analyticsError={analyticsQuery.isError}
-          onRetryAnalytics={() => {
-            void analyticsQuery.refetch();
-          }}
-          activity={activityQuery.data?.items}
-          activityLoading={activityQuery.isPending}
-          activityError={activityQuery.isError}
-          onRetryActivity={() => {
-            void activityQuery.refetch();
-          }}
-          referenceNow={referenceNow}
+          {...dashboardProps}
+          summary={summary?.role === "Reviewer" ? summary : undefined}
         />
       ) : (
         <CreatorDashboard
-          summary={
-            summaryQuery.data?.role === "Creator"
-              ? summaryQuery.data
-              : undefined
-          }
-          summaryLoading={summaryQuery.isPending}
-          analytics={analyticsQuery.data}
-          analyticsLoading={analyticsQuery.isPending}
-          analyticsError={analyticsQuery.isError}
-          onRetryAnalytics={() => {
-            void analyticsQuery.refetch();
-          }}
-          activity={activityQuery.data?.items}
-          activityLoading={activityQuery.isPending}
-          activityError={activityQuery.isError}
-          onRetryActivity={() => {
-            void activityQuery.refetch();
-          }}
-          referenceNow={referenceNow}
+          {...dashboardProps}
+          summary={summary?.role === "Creator" ? summary : undefined}
         />
       )}
     </PageContainer>

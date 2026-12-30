@@ -1,7 +1,6 @@
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { ILLUSTRATION_ASSETS } from "@/lib/assets";
-import type { RequestStatus } from "@/constants/request-status";
+import { REQUEST_STATUSES, type RequestStatus } from "@/constants/request-status";
 
 interface RequestEmptyStateProps {
   hasSearch: boolean;
@@ -19,7 +18,7 @@ export function RequestEmptyState({
   if (hasSearch) {
     return (
       <EmptyState
-        illustration={ILLUSTRATION_ASSETS.notFound}
+        artwork="search"
         title="No matching requests"
         description="No requests matched your current search or filter criteria."
         action={
@@ -34,7 +33,7 @@ export function RequestEmptyState({
   if (activeStatus) {
     return (
       <EmptyState
-        illustration={ILLUSTRATION_ASSETS.emptyRequests}
+        artwork={activeStatus === REQUEST_STATUSES.SUBMITTED ? "submitted" : "search"}
         title={`No ${activeStatus.toLowerCase()} requests`}
         description={`You currently have no requests in ${activeStatus} status.`}
         action={
@@ -48,7 +47,6 @@ export function RequestEmptyState({
 
   return (
     <EmptyState
-      illustration={ILLUSTRATION_ASSETS.emptyRequests}
       title="Create your first request"
       description="Start by saving a draft request. You can review, edit, and submit it whenever it's ready."
       action={

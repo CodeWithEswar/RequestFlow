@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getWorkspaceConfig } from "@/config/workspace.config";
 import { resolveWorkspaceContext } from "@/server/workspace/workspace-context";
 import { AppShell, ShellSkeleton } from "@/components/shell";
+import "@/components/shell/shell.css";
 
 export const metadata = { robots: { index: false, follow: false } };
 

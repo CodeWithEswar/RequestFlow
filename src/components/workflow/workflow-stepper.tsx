@@ -1,4 +1,10 @@
 import { cn } from "@/lib/utils";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Cancel01Icon,
+  MinusSignIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import {
   REQUEST_STATUSES,
   type RequestStatus,
@@ -8,6 +14,7 @@ import type { WorkflowStep, WorkflowEvent } from "@/types/workflow";
 interface WorkflowStepperProps {
   status: RequestStatus;
   history?: WorkflowEvent[];
+  compact?: boolean;
 }
 
 function getSteps(
@@ -60,8 +67,108 @@ function getSteps(
   ];
 }
 
-export function WorkflowStepper({ status, history }: WorkflowStepperProps) {
+export function WorkflowStepper({ status, history, compact = false }: WorkflowStepperProps) {
   const steps = getSteps(status, history);
+
+  if (compact) {
+    return (
+      <ol aria-label="Request lifecycle" className="grid grid-cols-3">
+        {steps.map((step, index) => {
+          const completed = step.state === "completed";
+          const current = step.state === "current";
+          const isResolution = step.id === "resolution" && current;
+          const isApproved =
+            isResolution && status === REQUEST_STATUSES.APPROVED;
+          const isRejected =
+            isResolution && status === REQUEST_STATUSES.REJECTED;
+          const isCancelledTerminal =
+            isResolution && status === REQUEST_STATUSES.CANCELLED;
+          return (
+            <li
+              key={step.id}
+              aria-current={current ? "step" : undefined}
+              className="relative flex flex-col items-center gap-2 text-xs font-medium"
+            >
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-3.5 left-0 h-px w-1/2",
+                    steps[index - 1].state === "completed"
+                      ? isRejected
+                        ? "bg-status-rejected/45"
+                        : isCancelledTerminal
+                          ? "bg-border"
+                          : "bg-status-approved/50"
+                      : "bg-border"
+                  )}
+                />
+              )}
+              {index < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-3.5 right-0 h-px w-1/2",
+                    completed ? "bg-status-approved/50" : "bg-border"
+                  )}
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "relative grid size-7 place-items-center rounded-full ring-4 ring-card",
+                  (completed || isApproved) &&
+                    "bg-status-approved-bg text-status-approved",
+                  isRejected && "bg-status-rejected-bg text-status-rejected",
+                  isCancelledTerminal &&
+                    "border bg-muted text-muted-foreground",
+                  current &&
+                    !isApproved &&
+                    !isRejected &&
+                    !isCancelledTerminal &&
+                    "bg-primary text-primary-foreground",
+                  !current &&
+                    !completed &&
+                    "border bg-muted text-muted-foreground"
+                )}
+              >
+                {completed || isApproved ? (
+                  <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2.2} />
+                ) : isRejected ? (
+                  <HugeiconsIcon
+                    icon={Cancel01Icon}
+                    size={14}
+                    strokeWidth={2.2}
+                  />
+                ) : isCancelledTerminal || step.state === "unknown" ? (
+                  <HugeiconsIcon
+                    icon={MinusSignIcon}
+                    size={14}
+                    strokeWidth={2.2}
+                  />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span
+                className={cn(
+                  isApproved && "text-status-approved",
+                  isRejected && "text-status-rejected",
+                  !current && !isApproved && !isRejected && "text-muted-foreground"
+                )}
+              >
+                {step.title}
+                <span className="sr-only">
+                  {" "}
+                  {step.state}. {step.description}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
 
   return (
     <ol

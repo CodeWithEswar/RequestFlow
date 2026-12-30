@@ -6,6 +6,7 @@ import { MoreHorizontalIcon, ArrowRight01Icon } from "@hugeicons/core-free-icons
 import { AppIcon } from "@/components/icons";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +56,7 @@ function RequestRowMenu({
           <Button
             variant="ghost"
             size="icon-sm"
+            className="max-md:size-10"
             aria-label={`Actions for ${request.title}`}
           />
         }
@@ -120,31 +122,27 @@ export function RequestTable({
   onCancel,
 }: RequestTableProps) {
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-card">
+    <Card className="w-full min-w-0 rounded-xl py-0">
       {/* Mobile stacked list (no wide table on narrow viewports) */}
       <ul className="divide-y md:hidden">
         {items.map((request) => (
           <li
             key={request.id}
-            className="flex items-start justify-between gap-2 p-4"
+            className="flex items-center gap-2 py-3 pr-2 pl-3.5 transition-colors hover:bg-muted/30"
           >
             <Link
               href={`/requests/${encodeURIComponent(request.id)}`}
-              className="min-w-0 flex-1 space-y-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-w-0 flex-1 space-y-1.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="flex flex-wrap items-center gap-2">
+              <p className="truncate text-sm font-medium text-foreground">
+                {request.title}
+              </p>
+              <div className="flex items-center gap-2">
                 <StatusBadge status={request.status} />
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <time dateTime={request.updatedAt} className="text-xs whitespace-nowrap text-muted-foreground">
+                  <span className="sr-only">Updated </span>
                   {formatDate(request.updatedAt)}
-                </span>
-              </div>
-              <div className="min-w-0 space-y-0.5">
-                <p className="truncate text-sm font-medium text-foreground">
-                  {request.title}
-                </p>
-                <p className="truncate font-mono text-[11px] text-muted-foreground">
-                  {request.id}
-                </p>
+                </time>
               </div>
             </Link>
             <RequestRowMenu
@@ -159,22 +157,22 @@ export function RequestTable({
 
       {/* Desktop semantic table */}
       <div className="hidden w-full min-w-0 overflow-x-auto md:block">
-        <table className="w-full min-w-[680px] border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
           <thead>
             <tr className="border-b bg-muted/40 text-left text-xs font-medium text-muted-foreground">
               <th scope="col" className="px-4 py-3 font-medium">
                 Request
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="w-36 px-4 py-3 font-medium">
                 Status
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="w-32 px-4 py-3 font-medium">
                 Created
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="w-32 px-4 py-3 font-medium">
                 Updated
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="w-16 px-4 py-3 text-right font-medium">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -232,6 +230,6 @@ export function RequestTable({
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }

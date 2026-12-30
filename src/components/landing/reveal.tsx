@@ -16,7 +16,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
       const card = (event.target as Element).closest("article");
       if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
       // Replay only completed sequences. A pointer crossing a moving card should never reset it.
-      const art = card.querySelector(".rf-workspace-art, svg");
+      const art = card.querySelector("svg");
       if (!art || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const sequence = art.getAnimations({ subtree: true }).filter(item => item instanceof CSSAnimation);
       if (sequence.every(item => item.playState === "finished")) {

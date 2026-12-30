@@ -22,7 +22,7 @@ export async function GET(
     // Fetch sanitized creator display info in a single scoped lookup
     const creator = await context.db.user.findUnique({
       where: { id: detail.request.createdBy },
-      select: { id: true, name: true, role: true },
+      select: { id: true, name: true, role: true, avatarUrl: true },
     });
 
     return apiSuccess({
@@ -31,6 +31,7 @@ export async function GET(
         id: detail.request.createdBy,
         name: "Unknown user",
         role: "Creator",
+        avatarUrl: null,
       },
       eligibleActions: detail.eligibleActions,
     });

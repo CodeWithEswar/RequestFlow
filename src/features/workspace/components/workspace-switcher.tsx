@@ -62,7 +62,11 @@ export function WorkspaceSwitcher({
                 <Button
                   variant="outline"
                   size="icon"
-                  className={cn("size-10 rounded-xl", className)}
+                  className={cn(
+                    "size-11 rounded-lg border-sidebar-border bg-sidebar-accent hover:bg-accent",
+                    isCloud ? "text-status-submitted hover:text-status-submitted" : "text-status-approved hover:text-status-approved",
+                    className
+                  )}
                   aria-label={`Current workspace: ${label}`}
                 />
               }
@@ -81,25 +85,28 @@ export function WorkspaceSwitcher({
           <Button
             variant="outline"
             className={cn(
-              "h-auto w-full justify-between gap-2 rounded-xl border-sidebar-border bg-background/60 px-2.5 py-2 text-left hover:bg-sidebar-accent",
+              "h-auto min-h-11 w-full justify-between gap-2 rounded-lg border-sidebar-border bg-sidebar-accent px-2 py-1.5 text-left hover:bg-accent",
               className
             )}
-            aria-label={`Current workspace: ${label}`}
           />
         }
       >
+        <span className="sr-only">Current workspace: </span>
         <span className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground"
+            className={cn(
+              "flex size-7 shrink-0 items-center justify-center rounded-md",
+              isCloud ? "bg-status-submitted-bg text-status-submitted" : "bg-status-approved-bg text-status-approved"
+            )}
           >
             <AppIcon name={workspaceIconName} size={15} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-xs font-medium text-foreground">
+            <span className="block truncate text-xs leading-tight font-semibold text-sidebar-foreground">
               {label}
             </span>
-            <span className="block truncate text-[11px] text-muted-foreground">
+            <span className="block truncate text-[11px] leading-tight text-muted-foreground">
               {modeHint}
             </span>
           </span>

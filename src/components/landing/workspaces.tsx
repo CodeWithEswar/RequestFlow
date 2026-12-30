@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import Image from "next/image";
 import { getWorkspaceConfig } from "@/config/workspace.config";
-import { ILLUSTRATION_ASSETS } from "@/lib/assets";
+import { WorkspaceArt } from "@/components/shared/workspace-art";
 import { currentWorkspace } from "./entry";
 import { publicStatus } from "@/features/workspace/public-status";
 import { WorkspaceAction } from "./workspace-actions";
@@ -36,8 +35,7 @@ export function Workspaces() {
     <Reveal className="rf-workspaces">
       {(["cloud", "local"] as const).map(type => (
         <article key={type}>
-          <Image src={type === "cloud" ? ILLUSTRATION_ASSETS.cloudWorkspace : ILLUSTRATION_ASSETS.localWorkspace}
-            width={180} height={96} unoptimized alt="" className="rf-workspace-art" />
+          <WorkspaceArt type={type} />
           <h3>{type === "cloud" ? "Cloud Workspace" : "Local Workspace"}</h3>
           <p className="mt-2 mb-6 text-sm leading-relaxed text-muted-foreground">
             {type === "cloud"
